@@ -1,0 +1,2453 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crônicas da Névoa Eterna — Mesa de RPG Online</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fontes: Cinzel (serifada dark fantasy para títulos) e Inter (limpa para leitura) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Cinzel', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#0c0b10',
+            slateDark: '#13121b',
+            cardDark: '#1a1826',
+            borderDark: '#2c2840',
+            mystic: '#8b5cf6',
+            amberGold: '#f59e0b',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Estilos base e barra de rolagem personalizada */
+    body {
+      background-color: #0c0b10;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(139, 92, 246, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(245, 158, 11, 0.07) 0%, transparent 40%);
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Scrollbar sutil */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #13121b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2c2840;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #474166;
+    }
+
+    /* Animação de entrada das mensagens e rolagens */
+    @keyframes fadeSlideUp {
+      0% { opacity: 0; transform: translateY(10px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-message {
+      animation: fadeSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Animação de pulso dourado para Acerto Crítico */
+    @keyframes critGlow {
+      0%, 100% { box-shadow: 0 0 12px rgba(245, 158, 11, 0.25); }
+      50% { box-shadow: 0 0 24px rgba(245, 158, 11, 0.55); }
+    }
+    .crit-success-card {
+      animation: fadeSlideUp 0.3s ease-out forwards, critGlow 2.2s infinite ease-in-out;
+    }
+
+    /* Animação do dado girando no painel direito */
+    @keyframes diceRollSpin {
+      0% { transform: rotate(0deg) scale(0.8); }
+      50% { transform: rotate(180deg) scale(1.15); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+    .animate-dice-roll {
+      animation: diceRollSpin 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* ==================== ARENA 3D DE DADOS (CSS 3D) ==================== */
+    .dice-arena-backdrop {
+      perspective: 1100px;
+      background: radial-gradient(circle at center, rgba(26, 24, 38, 0.78) 0%, rgba(12, 11, 16, 0.92) 75%);
+    }
+
+    .dice-3d-wrapper {
+      perspective: 900px;
+      transform-style: preserve-3d;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .dice-3d-shadow {
+      width: 78px;
+      height: 18px;
+      border-radius: 9999px;
+      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.75) 0%, transparent 72%);
+      transition: transform 0.35s ease, opacity 0.35s ease;
+    }
+
+    @keyframes shadowBounce {
+      0%   { transform: scale(0.5); opacity: 0.25; }
+      25%  { transform: scale(1.15); opacity: 0.55; }
+      50%  { transform: scale(0.75); opacity: 0.35; }
+      75%  { transform: scale(1.05); opacity: 0.65; }
+      100% { transform: scale(1); opacity: 0.85; }
+    }
+    .dice-shadow-anim {
+      animation: shadowBounce 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Dado 3D poliédrico estilizado com profundidade e brilho metálico */
+    .die-3d-cube {
+      position: relative;
+      width: 92px;
+      height: 92px;
+      transform-style: preserve-3d;
+      transition: transform 0.95s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .die-3d-face {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 18px;
+      backface-visibility: hidden;
+      font-family: 'Cinzel', Georgia, serif;
+      font-weight: 800;
+      user-select: none;
+      background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.02) 45%, rgba(0, 0, 0, 0.38) 100%),
+        linear-gradient(135deg, #27223d 0%, #151221 100%);
+      border: 2px solid rgba(167, 139, 250, 0.55);
+      box-shadow: inset 0 0 18px rgba(139, 92, 246, 0.25), 0 0 18px rgba(0, 0, 0, 0.5);
+      color: #f8fafc;
+    }
+
+    .die-3d-face.die-front  { transform: translateZ(46px); }
+    .die-3d-face.die-back   { transform: rotateY(180deg) translateZ(46px); }
+    .die-3d-face.die-right  { transform: rotateY(90deg) translateZ(46px); }
+    .die-3d-face.die-left   { transform: rotateY(-90deg) translateZ(46px); }
+    .die-3d-face.die-top    { transform: rotateX(90deg) translateZ(46px); }
+    .die-3d-face.die-bottom { transform: rotateX(-90deg) translateZ(46px); }
+
+    /* Estilos especiais por tipo de dado */
+    .die-3d-cube.is-d20 .die-3d-face {
+      border-color: rgba(245, 158, 11, 0.72);
+      background:
+        linear-gradient(145deg, rgba(253, 230, 138, 0.18) 0%, rgba(245, 158, 11, 0.04) 48%, rgba(0, 0, 0, 0.42) 100%),
+        linear-gradient(135deg, #2d2138 0%, #14111f 100%);
+    }
+
+    /* Formatos geométricos reais por tipo de dado na animação 3D */
+    .die-3d-cube.shape-d4 .die-3d-face {
+      border-radius: 6px;
+      clip-path: polygon(50% 4%, 96% 90%, 4% 90%);
+      padding-top: 22px;
+    }
+    .die-3d-cube.shape-d6 .die-3d-face {
+      border-radius: 14px;
+    }
+    .die-3d-cube.shape-d8 .die-3d-face {
+      border-radius: 8px;
+      clip-path: polygon(50% 2%, 94% 50%, 50% 98%, 6% 50%);
+    }
+    .die-3d-cube.shape-d10 .die-3d-face,
+    .die-3d-cube.shape-d100 .die-3d-face {
+      border-radius: 8px;
+      clip-path: polygon(50% 2%, 94% 40%, 78% 92%, 22% 92%, 6% 40%);
+    }
+    .die-3d-cube.shape-d12 .die-3d-face {
+      border-radius: 10px;
+      clip-path: polygon(50% 2%, 95% 36%, 78% 92%, 22% 92%, 5% 36%);
+    }
+    .die-3d-cube.shape-d20 .die-3d-face {
+      border-radius: 10px;
+      clip-path: polygon(50% 2%, 94% 26%, 94% 74%, 50% 98%, 6% 74%, 6% 26%);
+    }
+
+    /* Acerto Crítico (Dourado radiante) */
+    .die-3d-cube.crit-success .die-3d-face.die-front {
+      border-color: #fbbf24;
+      color: #fef08a;
+      background:
+        linear-gradient(145deg, rgba(254, 240, 138, 0.35) 0%, rgba(245, 158, 11, 0.18) 55%, rgba(120, 53, 15, 0.65) 100%),
+        #2b1e0a;
+      box-shadow: 0 0 32px rgba(245, 158, 11, 0.85), inset 0 0 24px rgba(253, 224, 71, 0.45);
+    }
+
+    /* Falha Crítica (Vermelho dramático) */
+    .die-3d-cube.crit-fail .die-3d-face.die-front {
+      border-color: #f43f5e;
+      color: #fecdd3;
+      background:
+        linear-gradient(145deg, rgba(251, 113, 133, 0.3) 0%, rgba(225, 29, 72, 0.18) 55%, rgba(76, 5, 25, 0.72) 100%),
+        #290b14;
+      box-shadow: 0 0 32px rgba(244, 63, 94, 0.8), inset 0 0 24px rgba(251, 113, 133, 0.4);
+    }
+
+    @keyframes arenaDieTumble {
+      0% {
+        transform: translate3d(0, -130px, 90px) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(0.75);
+      }
+      28% {
+        transform: translate3d(0, 10px, 20px) rotateX(340deg) rotateY(220deg) rotateZ(120deg) scale(1.06);
+      }
+      54% {
+        transform: translate3d(0, -32px, 35px) rotateX(610deg) rotateY(460deg) rotateZ(240deg) scale(1.02);
+      }
+      78% {
+        transform: translate3d(0, 4px, 6px) rotateX(705deg) rotateY(700deg) rotateZ(340deg) scale(1);
+      }
+      100% {
+        transform: translate3d(0, 0, 0) rotateX(720deg) rotateY(720deg) rotateZ(360deg) scale(1);
+      }
+    }
+
+    .die-3d-rolling {
+      animation: arenaDieTumble 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Fundo de masmorra antiga para a tela inicial (lobby) */
+    .dungeon-lobby-bg {
+      background-color: #09080c;
+      background-image:
+        radial-gradient(circle at 12% 38%, rgba(245, 158, 11, 0.18) 0%, rgba(217, 119, 6, 0.06) 24%, transparent 52%),
+        radial-gradient(circle at 88% 38%, rgba(245, 158, 11, 0.16) 0%, rgba(180, 83, 9, 0.05) 24%, transparent 52%),
+        radial-gradient(ellipse at 50% 0%, rgba(120, 113, 108, 0.16) 0%, transparent 55%),
+        radial-gradient(circle at 50% 50%, rgba(9, 8, 12, 0.25) 0%, rgba(5, 4, 8, 0.92) 85%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.48) 0px,
+          rgba(0, 0, 0, 0.48) 2px,
+          transparent 2px,
+          transparent 44px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          rgba(0, 0, 0, 0.42) 0px,
+          rgba(0, 0, 0, 0.42) 2px,
+          transparent 2px,
+          transparent 88px
+        ),
+        linear-gradient(180deg, #1b1817 0%, #141214 50%, #0d0b0e 100%);
+      background-blend-mode: normal, normal, normal, normal, multiply, multiply, normal;
+    }
+  </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- ==================== CABEÇALHO SUPERIOR ==================== -->
+  <header class="h-16 bg-[#13121b]/95 border-b border-[#2c2840] px-4 flex items-center justify-between shrink-0 z-20 backdrop-blur-md">
+    <div class="flex items-center gap-3 min-w-0">
+      <!-- Ícone da Mesa (SVG D20) -->
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-600/30 to-amber-500/20 border border-amber-500/40 flex items-center justify-center shrink-0 shadow-lg shadow-purple-900/20">
+        <svg class="w-6 h-6 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+          <polyline points="3 7 12 12 21 7"></polyline>
+          <polyline points="12 22 12 12"></polyline>
+        </svg>
+      </div>
+
+      <!-- Nome da Mesa Editável -->
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <input
+            id="tableTitleInput"
+            type="text"
+            value="Crônicas da Névoa Eterna"
+            aria-label="Nome da mesa"
+            class="font-serif text-base sm:text-lg font-bold text-amber-100 bg-transparent border border-transparent hover:border-[#2c2840] focus:border-amber-500/60 focus:bg-[#1a1826] rounded-lg px-2 py-0.5 outline-none transition-all w-48 sm:w-80 truncate"
+            title="Clique para renomear a mesa"
+          />
+        </div>
+        <div class="flex items-center gap-2 px-2 text-[11px] text-slate-400">
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>Mesa ativa • Salvamento automático</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Botões de Ação no Topo -->
+    <div class="flex items-center gap-2">
+      <!-- Indicador rápido de salvamento -->
+      <span id="saveStatus" class="hidden md:inline-flex items-center gap-1.5 text-xs text-slate-400 bg-[#1a1826] border border-[#2c2840] px-2.5 py-1.5 rounded-lg">
+        <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+        <span id="saveStatusText">Salvo</span>
+      </span>
+
+      <!-- Botão Convidar / Copiar Link da Sala -->
+      <button
+        id="inviteLinkBtn"
+        onclick="openInviteModal()"
+        class="flex items-center gap-1.5 text-xs font-semibold text-[#0c0b10] bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 px-3 py-2 rounded-xl shadow-md shadow-amber-500/20 transition-all active:scale-95"
+        title="Gerar e copiar link de convite para outros jogadores"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+        </svg>
+        <span class="hidden sm:inline">Convidar / Copiar Link</span>
+      </button>
+
+      <!-- Botão de Som / Mudo -->
+      <button
+        id="soundToggleBtn"
+        onclick="toggleSound()"
+        class="flex items-center gap-1.5 text-xs font-medium text-amber-200 hover:text-amber-100 bg-[#1a1826] hover:bg-[#242036] border border-[#2c2840] px-3 py-2 rounded-xl transition-all active:scale-95"
+        title="Ligar/Desligar efeitos sonoros dos dados"
+      >
+        <svg id="soundIconOn" class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+        </svg>
+        <svg id="soundIconOff" class="w-4 h-4 text-slate-500 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/>
+          <line x1="23" y1="9" x2="17" y2="15"/>
+          <line x1="17" y1="9" x2="23" y2="15"/>
+        </svg>
+        <span id="soundLabel" class="hidden sm:inline">Som</span>
+      </button>
+
+      <button
+        id="clearChatBtn"
+        class="flex items-center gap-1.5 text-xs font-medium text-rose-300 hover:text-rose-200 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 px-3 py-2 rounded-xl transition-all active:scale-95"
+        title="Limpar histórico do chat"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+        </svg>
+        <span class="hidden sm:inline">Limpar Chat</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Navegação por abas (apenas em telas mobile/tablet pequenas) -->
+  <nav class="lg:hidden flex border-b border-[#2c2840] bg-[#13121b] text-xs font-medium shrink-0">
+    <button onclick="switchMobileTab('chars')" id="tabBtn-chars" class="flex-1 py-2.5 text-slate-400 border-b-2 border-transparent">Personagens</button>
+    <button onclick="switchMobileTab('chat')" id="tabBtn-chat" class="flex-1 py-2.5 text-amber-300 border-b-2 border-amber-400">Chat da Mesa</button>
+    <button onclick="switchMobileTab('dice')" id="tabBtn-dice" class="flex-1 py-2.5 text-slate-400 border-b-2 border-transparent">Anotações</button>
+  </nav>
+
+  <!-- ==================== LAYOUT PRINCIPAL (3 COLUNAS) ==================== -->
+  <main class="flex-1 flex overflow-hidden">
+
+    <!-- ==================== COLUNA ESQUERDA: JOGADORES & PERSONAGENS ==================== -->
+    <aside id="col-chars" class="hidden lg:flex flex-col w-full lg:w-72 xl:w-80 bg-[#13121b]/80 border-r border-[#2c2840] shrink-0 overflow-hidden">
+      <div class="p-4 border-b border-[#2c2840] flex items-center justify-between">
+        <div>
+          <h2 class="font-serif text-sm font-bold text-amber-200 tracking-wide uppercase">Personagens</h2>
+          <p class="text-[11px] text-slate-400" id="charCountLabel">3 na mesa</p>
+        </div>
+        <button
+          onclick="openCharModal()"
+          class="flex items-center gap-1 text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-[#0c0b10] px-3 py-1.5 rounded-lg transition-all shadow-md shadow-amber-500/20 active:scale-95"
+        >
+          <span>+ Novo</span>
+        </button>
+      </div>
+
+      <!-- Lista de personagens -->
+      <div id="charactersList" class="flex-1 overflow-y-auto p-3 space-y-3">
+        <!-- Renderizado dinamicamente via JS -->
+      </div>
+    </aside>
+
+    <!-- ==================== COLUNA CENTRAL: CHAT & HISTÓRICO ==================== -->
+    <section id="col-chat" class="flex flex-col flex-1 min-w-0 bg-[#0c0b10]/60 overflow-hidden">
+      <!-- Feed de mensagens -->
+      <div id="chatFeed" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
+        <!-- Renderizado dinamicamente via JS -->
+      </div>
+
+      <!-- Área de envio de mensagens -->
+      <div class="p-3 sm:p-4 bg-[#13121b]/95 border-t border-[#2c2840] backdrop-blur-md">
+        <!-- Controles superiores: Quem fala + Toggle OOC -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div class="flex items-center gap-2 min-w-0">
+            <label for="speakerSelect" class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold shrink-0">Falando como:</label>
+            <select
+              id="speakerSelect"
+              class="bg-[#1a1826] border border-[#2c2840] text-slate-100 text-xs font-medium rounded-lg px-2.5 py-1.5 outline-none focus:border-amber-500/60 max-w-[180px] sm:max-w-[220px]"
+            >
+              <!-- Opções preenchidas via JS -->
+            </select>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <!-- Toggle OOC (Fora de personagem) -->
+            <button
+              type="button"
+              id="oocToggleBtn"
+              onclick="toggleOOC()"
+              class="text-xs px-2.5 py-1.5 rounded-lg border transition-all font-medium bg-[#1a1826] border-[#2c2840] text-slate-400 hover:text-slate-200"
+              title="Alternar mensagem fora de personagem (OOC)"
+            >
+              OOC: Desligado
+            </button>
+          </div>
+        </div>
+
+        <!-- Campo de texto e botão enviar -->
+        <form id="chatForm" class="flex items-end gap-2 relative">
+          <div class="flex-1 relative">
+            <textarea
+              id="chatInput"
+              rows="1"
+              placeholder="Escreva a ação/fala... ou use /r 1d20+5 para rolar dados"
+              class="w-full bg-[#1a1826] border border-[#2c2840] focus:border-purple-500/70 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 outline-none resize-none max-h-32 transition-all"
+            ></textarea>
+          </div>
+
+          <!-- Botão compacto de Enviar Imagem (antes do ícone de dado) -->
+          <button
+            type="button"
+            id="chatImageToggleBtn"
+            onclick="toggleImageMenu()"
+            title="Enviar imagem no chat"
+            class="h-[42px] w-[42px] rounded-xl bg-[#1a1826] hover:bg-[#242036] border border-purple-500/40 text-purple-300 flex items-center justify-center shrink-0 transition-all active:scale-95"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              <rect x="3" y="3" width="18" height="18" rx="3" ry="3"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+          </button>
+
+          <!-- Botão compacto de Dados (ícone ao lado de Enviar) -->
+          <button
+            type="button"
+            id="chatDiceToggleBtn"
+            onclick="toggleAllDiceMenu()"
+            title="Abrir seletor de dados"
+            class="h-[42px] w-[42px] rounded-xl bg-[#1a1826] hover:bg-[#242036] border border-amber-500/40 text-amber-300 flex items-center justify-center shrink-0 transition-all active:scale-95 relative"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+              <polyline points="3 7 12 12 21 7"></polyline>
+              <polyline points="12 22 12 12"></polyline>
+            </svg>
+            <span id="selectedDieBadge" class="absolute -top-1.5 -right-1.5 px-1.5 py-0.5 rounded-full bg-amber-500 text-[#0c0b10] text-[9px] font-extrabold leading-none shadow">1d20</span>
+          </button>
+
+          <button
+            type="submit"
+            class="h-[42px] px-4 sm:px-5 rounded-xl bg-gradient-to-r from-purple-600 to-amber-500 hover:from-purple-500 hover:to-amber-400 text-white font-semibold text-sm flex items-center gap-2 shrink-0 shadow-lg shadow-purple-900/30 transition-all active:scale-95"
+          >
+            <span>Enviar</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+            </svg>
+          </button>
+
+          <!-- Popover compacto de Enviar Imagem -->
+          <div id="chatImageMenu" class="hidden absolute bottom-[52px] right-0 z-40 w-[300px] bg-[#13121b] border border-[#2c2840] rounded-2xl p-3 shadow-2xl space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-serif font-bold text-purple-200">Enviar Imagem</span>
+              <button type="button" onclick="toggleImageMenu()" class="text-slate-400 hover:text-white text-lg leading-none px-1">&times;</button>
+            </div>
+            <div>
+              <input
+                id="chatImageUrlInput"
+                type="url"
+                placeholder="Cole o link da imagem (https://...)"
+                class="w-full bg-[#1a1826] border border-[#2c2840] focus:border-purple-500/70 rounded-xl px-3 py-2 text-xs text-slate-100 placeholder-slate-500 outline-none"
+              />
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="h-px flex-1 bg-[#2c2840]"></span>
+              <span class="text-[10px] uppercase tracking-wider text-slate-500">ou</span>
+              <span class="h-px flex-1 bg-[#2c2840]"></span>
+            </div>
+            <div>
+              <label for="chatImageFileInput" class="flex items-center justify-center gap-2 w-full py-2 px-3 rounded-xl bg-[#1a1826] hover:bg-[#242036] border border-dashed border-purple-500/50 text-xs text-purple-200 cursor-pointer transition-all">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                </svg>
+                <span id="chatImageFileLabel" class="truncate">Escolher imagem do dispositivo</span>
+              </label>
+              <input id="chatImageFileInput" type="file" accept="image/*" class="hidden" onchange="handleLocalImageSelect(event)" />
+            </div>
+            <div id="chatImagePreviewWrap" class="hidden relative rounded-xl overflow-hidden border border-[#2c2840] bg-[#0c0b10]">
+              <img id="chatImagePreview" src="" alt="Pré-visualização" class="w-full max-h-28 object-contain" />
+              <button type="button" onclick="clearLocalImageSelection()" class="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-black/75 text-white text-xs leading-none flex items-center justify-center hover:bg-rose-600" title="Remover">&times;</button>
+            </div>
+            <div>
+              <input
+                id="chatImageCaptionInput"
+                type="text"
+                placeholder="Legenda opcional..."
+                class="w-full bg-[#1a1826] border border-[#2c2840] focus:border-purple-500/70 rounded-xl px-3 py-2 text-xs text-slate-100 placeholder-slate-500 outline-none"
+              />
+            </div>
+            <button
+              type="button"
+              onclick="sendChatImage()"
+              class="w-full py-2 rounded-xl bg-gradient-to-r from-purple-600 to-purple-500 hover:from-purple-500 hover:to-purple-400 text-white font-serif font-bold text-xs tracking-wide uppercase shadow transition-all active:scale-95"
+            >
+              Enviar Imagem
+            </button>
+          </div>
+
+          <!-- Popover compacto de Dados (abre acima do botão) -->
+          <div id="allDiceMenu" class="hidden absolute bottom-[52px] right-0 z-40 w-[290px] bg-[#13121b] border border-[#2c2840] rounded-2xl p-3 shadow-2xl space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-serif font-bold text-amber-200">Selecionar Dados</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="resetDiceSelection()" class="text-[10px] font-semibold text-slate-300 hover:text-white bg-[#1a1826] border border-[#2c2840] px-2 py-1 rounded-lg">Zerar</button>
+                <button type="button" onclick="toggleAllDiceMenu()" class="text-slate-400 hover:text-white text-lg leading-none px-1">&times;</button>
+              </div>
+            </div>
+            <p class="text-[10px] text-slate-400">Clique no mesmo dado para adicionar mais (+1)</p>
+            <div class="grid grid-cols-4 gap-1.5" id="diceButtonsGrid">
+              <button type="button" onclick="selectDie(4)" data-die="4" class="die-btn relative py-2 rounded-xl bg-[#1a1826] border border-[#2c2840] hover:border-purple-500/60 text-[11px] font-bold text-slate-200 transition-all active:scale-95 flex flex-col items-center gap-0.5">
+                <svg class="w-5 h-5 opacity-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12,3 22,20 2,20"/></svg>
+                <span>d4</span>
+                <span class="die-count-badge hidden absolute -top-1.5 -right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-amber-500 text-[#0c0b10] text-[9px] font-extrabold items-center justify-center shadow"></span>
+              </button>
+              <button type="button" onclick="selectDie(6)" data-die="6" class="die-btn relative py-2 rounded-xl bg-[#1a1826] border border-[#2c2840] hover:border-purple-500/60 text-[11px] font-bold text-slate-200 transition-all active:scale-95 flex flex-col items-center gap-0.5">
+                <svg class="w-5 h-5 opacity-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>
+                <span>d6</span>
+                <span class="die-count-badge hidden absolute -top-1.5 -right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-amber-500 text-[#0c0b10] text-[9px] font-extrabold items-center justify-center shadow"></span>
+              </button>
+              <button type="button" onclick="selectDie(8)" data-die="8" class="die-btn relative py-2 rounded-xl bg-[#1a1826] border border-[#2c2840] hover:border-purple-500/60 text-[11px] font-bold text-slate-200 transition-all active:scale-95 flex flex-col items-center gap-0.5">
+                <svg class="w-5 h-5 opacity-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12,2 21,12 12,22 3,12"/><line x1="3" y1="12" x2="21" y2="12"/></svg>
+                <span>d8</span>
+                <span class="die-count-badge hidden absolute -top-1.5 -right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-amber-500 text-[#0c0b10] text-[9px] font-extrabold items-center justify-center shadow"></span>
+              </button>
+              <button type="button" onclick="selectDie(10)" data-die="10" class="die-btn relative py-2 rounded-xl bg-[#1a1826] border border-[#2c2840] hover:border-purple-500/60 text-[11px] font-bold text-slate-200 transition-all active:scale-95 flex flex-col items-center gap-0.5">
+                <svg class="w-5 h-5 opacity-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12,2 21,10 17,21 7,21 3,10"/><line x1="12" y1="2" x2="12" y2="21"/></svg>
+                <span>d10</span>
+                <span class="die-count-badge hidden absolute -top-1.5 -right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-amber-500 text-[#0c0b10] text-[9px] font-extrabold items-center justify-center shadow"></span>
+              </button>
+              <button type="button" onclick="selectDie(12)" data-die="12" class="die-btn relative py-2 rounded-xl bg-[#1a1826] border border-[#2c2840] hover:border-purple-500/60 text-[11px] font-bold text-slate-200 transition-all active:scale-95 flex flex-col items-center gap-0.5">
+                <svg class="w-5 h-5 opacity-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12,2 22,9 18,21 6,21 2,9"/></svg>
+                <span>d12</span>
+                <span class="die-count-badge hidden absolute -top-1.5 -right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-amber-500 text-[#0c0b10] text-[9px] font-extrabold items-center justify-center shadow"></span>
+              </button>
+              <button type="button" onclick="selectDie(20)" data-die="20" class="die-btn relative py-2 rounded-xl bg-amber-500/20 border border-amber-400 text-[11px] font-bold text-amber-300 transition-all active:scale-95 flex flex-col items-center gap-0.5">
+                <svg class="w-5 h-5 opacity-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12,2 21,7 21,17 12,22 3,17 3,7"/><polyline points="3,7 12,12 21,7"/><line x1="12" y1="12" x2="12" y2="22"/></svg>
+                <span>d20</span>
+                <span class="die-count-badge flex absolute -top-1.5 -right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-amber-500 text-[#0c0b10] text-[9px] font-extrabold items-center justify-center shadow">1</span>
+              </button>
+              <button type="button" onclick="selectDie(100)" data-die="100" class="die-btn relative col-span-2 py-2 rounded-xl bg-[#1a1826] border border-[#2c2840] hover:border-purple-500/60 text-[11px] font-bold text-slate-200 transition-all active:scale-95 flex flex-col items-center gap-0.5">
+                <svg class="w-5 h-5 opacity-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="8,3 14,9 11,20 5,20 2,9"/><polygon points="16,4 22,10 19,21 13,21 11,13"/></svg>
+                <span>d100</span>
+                <span class="die-count-badge hidden absolute -top-1.5 -right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-amber-500 text-[#0c0b10] text-[9px] font-extrabold items-center justify-center shadow"></span>
+              </button>
+            </div>
+
+            <!-- Modificador +/- compacto -->
+            <div class="flex items-center justify-between gap-2 bg-[#1a1826] border border-[#2c2840] rounded-xl px-2.5 py-2">
+              <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Modificador</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="adjustMod(-1)" class="w-7 h-7 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/30 text-rose-300 font-bold text-xs transition-colors">-</button>
+                <span id="diceModVal" class="text-sm font-bold text-amber-300 min-w-[28px] text-center">+0</span>
+                <button type="button" onclick="adjustMod(1)" class="w-7 h-7 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/30 border border-emerald-500/30 text-emerald-300 font-bold text-xs transition-colors">+</button>
+              </div>
+            </div>
+
+            <!-- Botão Rolar Agora dentro do popover -->
+            <button
+              type="button"
+              onclick="rollFromPopover()"
+              class="w-full py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-[#0c0b10] font-serif font-bold text-xs tracking-wide uppercase shadow transition-all active:scale-95"
+            >
+              Rolar Agora
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== COLUNA DIREITA: ANOTAÇÕES ==================== -->
+    <aside id="col-dice" class="hidden lg:flex flex-col w-full lg:w-72 xl:w-80 bg-[#13121b]/80 border-l border-[#2c2840] shrink-0 overflow-hidden">
+      <!-- Cabeçalho da coluna direita -->
+      <div class="border-b border-[#2c2840] bg-[#13121b] shrink-0 px-4 py-3">
+        <h2 class="font-serif text-xs font-bold uppercase tracking-wider text-amber-300">
+          Anotações
+        </h2>
+      </div>
+
+      <!-- PAINEL: ANOTAÇÕES DA MESA -->
+      <div id="rightPanel-notes" class="flex flex-1 flex-col p-4 overflow-hidden">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold text-amber-200">Diário & Pistas da Campanha</span>
+          <span class="text-[10px] text-slate-400">Salvo automaticamente</span>
+        </div>
+        <textarea
+          id="tableNotes"
+          placeholder="Anote aqui pistas, nomes de NPCs, missões ativas, segredos da masmorra ou lore da campanha..."
+          class="flex-1 w-full bg-[#1a1826] border border-[#2c2840] focus:border-amber-500/60 rounded-xl p-3.5 text-sm text-slate-200 leading-relaxed placeholder-slate-500 outline-none resize-none"
+        ></textarea>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ==================== MODAL: ADICIONAR / EDITAR PERSONAGEM ==================== -->
+  <div id="charModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="bg-[#13121b] border border-[#2c2840] rounded-2xl w-full max-w-md shadow-2xl overflow-hidden animate-message">
+      <div class="px-5 py-4 border-b border-[#2c2840] flex items-center justify-between">
+        <h3 id="charModalTitle" class="font-serif text-base font-bold text-amber-200">Novo Personagem</h3>
+        <button onclick="closeCharModal()" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <form id="charForm" class="p-5 space-y-4">
+        <input type="hidden" id="editCharId" />
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Nome</label>
+          <input id="charNameInput" type="text" required placeholder="Ex: Eldrin Vento-Prata" class="w-full bg-[#1a1826] border border-[#2c2840] focus:border-amber-500/60 rounded-xl px-3 py-2 text-sm text-white outline-none" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Classe / Papel</label>
+            <input id="charClassInput" type="text" required placeholder="Ex: Mago Elfo" class="w-full bg-[#1a1826] border border-[#2c2840] focus:border-amber-500/60 rounded-xl px-3 py-2 text-sm text-white outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Tipo</label>
+            <select id="charRoleInput" class="w-full bg-[#1a1826] border border-[#2c2840] focus:border-amber-500/60 rounded-xl px-3 py-2 text-sm text-white outline-none">
+              <option value="player">Jogador</option>
+              <option value="gm">Mestre (GM)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Vida Atual (HP)</label>
+            <input id="charHpInput" type="number" min="0" value="30" required class="w-full bg-[#1a1826] border border-[#2c2840] focus:border-amber-500/60 rounded-xl px-3 py-2 text-sm text-white outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Vida Máxima (HP)</label>
+            <input id="charMaxHpInput" type="number" min="1" value="30" required class="w-full bg-[#1a1826] border border-[#2c2840] focus:border-amber-500/60 rounded-xl px-3 py-2 text-sm text-white outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Magia Atual (PM)</label>
+            <input id="charMpInput" type="number" min="0" value="20" required class="w-full bg-[#1a1826] border border-[#2c2840] focus:border-sky-500/60 rounded-xl px-3 py-2 text-sm text-white outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Magia Máxima (PM)</label>
+            <input id="charMaxMpInput" type="number" min="0" value="20" required class="w-full bg-[#1a1826] border border-[#2c2840] focus:border-sky-500/60 rounded-xl px-3 py-2 text-sm text-white outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Cor do Avatar</label>
+          <div class="flex items-center gap-2.5">
+            <input id="charColorInput" type="color" value="#8b5cf6" class="w-10 h-10 rounded-lg cursor-pointer bg-transparent border border-[#2c2840]" />
+            <span class="text-xs text-slate-400">Escolha a cor de destaque do personagem</span>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Imagem do Avatar (URL opcional)</label>
+          <input id="charAvatarInput" type="url" placeholder="https://exemplo.com/imagem-do-personagem.jpg" class="w-full bg-[#1a1826] border border-[#2c2840] focus:border-amber-500/60 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 outline-none" />
+          <div class="flex items-center gap-2 my-2">
+            <span class="h-px flex-1 bg-[#2c2840]"></span>
+            <span class="text-[10px] uppercase tracking-wider text-slate-500">ou</span>
+            <span class="h-px flex-1 bg-[#2c2840]"></span>
+          </div>
+          <label for="charAvatarFileInput" class="flex items-center justify-center gap-2 w-full py-2 px-3 rounded-xl bg-[#1a1826] hover:bg-[#242036] border border-dashed border-amber-500/50 text-xs text-amber-200 cursor-pointer transition-all">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+            </svg>
+            <span id="charAvatarFileLabel" class="truncate">Escolher imagem do dispositivo</span>
+          </label>
+          <input id="charAvatarFileInput" type="file" accept="image/*" class="hidden" onchange="handleCharAvatarFileSelect(event)" />
+          <div id="charAvatarPreviewWrap" class="hidden mt-2 relative w-16 h-16 rounded-xl overflow-hidden border border-[#2c2840] bg-[#0c0b10]">
+            <img id="charAvatarPreview" src="" alt="Pré-visualização do avatar" class="w-full h-full object-cover" />
+            <button type="button" onclick="clearCharAvatarSelection()" class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/75 text-white text-xs leading-none flex items-center justify-center hover:bg-rose-600" title="Remover">&times;</button>
+          </div>
+          <p class="text-[10px] text-slate-500 mt-1">Se preencher ou enviar uma foto, ela aparecerá no chat e na lista no lugar das iniciais.</p>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeCharModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:bg-[#1a1826] transition-colors">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-[#0c0b10] text-xs font-bold transition-all">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRMAR LIMPEZA DO CHAT ==================== -->
+  <div id="confirmClearModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="bg-[#13121b] border border-[#2c2840] rounded-2xl w-full max-w-sm p-5 shadow-2xl animate-message">
+      <h3 class="font-serif text-base font-bold text-rose-300 mb-2">Limpar histórico do chat?</h3>
+      <p class="text-xs text-slate-400 mb-5">Todas as mensagens e rolagens da mesa serão apagadas permanentemente. Os personagens e anotações serão mantidos.</p>
+      <div class="flex items-center justify-end gap-2">
+        <button onclick="closeConfirmClear()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:bg-[#1a1826]">Cancelar</button>
+        <button onclick="confirmClearChat()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">Sim, limpar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONVIDAR / COPIAR LINK DA SALA ==================== -->
+  <div id="inviteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-[#13121b] border border-[#2c2840] rounded-2xl w-full max-w-md shadow-2xl overflow-hidden animate-message">
+      <div class="px-5 py-4 border-b border-[#2c2840] flex items-center justify-between">
+        <h3 class="font-serif text-base font-bold text-amber-200">Convidar Jogadores</h3>
+        <button onclick="closeInviteModal()" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p class="text-xs text-slate-300 leading-relaxed">
+          Envie o link abaixo para que outros jogadores entrem diretamente nesta mesa, escolham seus nomes e rolem dados em tempo real:
+        </p>
+        <div class="space-y-1.5">
+          <label class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Código da Sala</label>
+          <div class="flex items-center gap-2">
+            <input id="inviteRoomId" type="text" readonly class="flex-1 bg-[#1a1826] border border-[#2c2840] rounded-xl px-3 py-2 text-xs font-mono text-amber-300 outline-none select-all" />
+          </div>
+        </div>
+        <div class="space-y-1.5">
+          <label class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Link Completo</label>
+          <div class="flex items-center gap-2">
+            <input id="inviteLinkInput" type="text" readonly class="flex-1 bg-[#1a1826] border border-[#2c2840] rounded-xl px-3 py-2 text-xs text-slate-200 outline-none select-all" />
+            <button onclick="copyInviteLink()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-[#0c0b10] text-xs font-bold shrink-0 transition-all active:scale-95">
+              Copiar
+            </button>
+          </div>
+        </div>
+        <div id="inviteCopyFeedback" class="hidden text-xs text-emerald-400 font-medium flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          Link copiado para a área de transferência!
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TELA DE ENTRADA / LOBBY ==================== -->
+  <div id="lobbyOverlay" class="dungeon-lobby-bg fixed inset-0 z-50 flex flex-col items-center justify-center p-4 overflow-y-auto gap-4">
+    <div class="w-full max-w-md bg-[#13121b]/95 border border-[#3a3448] rounded-3xl shadow-[0_25px_70px_rgba(0,0,0,0.85)] overflow-hidden animate-message shrink-0 backdrop-blur-sm">
+      <!-- Cabeçalho do Lobby -->
+      <div class="px-6 pt-7 pb-5 text-center border-b border-[#2c2840] bg-gradient-to-b from-purple-900/20 to-transparent">
+        <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-slate-200/15 via-slate-400/10 to-slate-700/20 border border-slate-300/40 flex items-center justify-center shadow-lg shadow-slate-900/50">
+          <svg class="w-11 h-11 drop-shadow-[0_2px_6px_rgba(226,232,240,0.35)]" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="d20SilverOuter" x1="10" y1="6" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#f8fafc"/>
+                <stop offset="38%" stop-color="#cbd5e1"/>
+                <stop offset="72%" stop-color="#94a3b8"/>
+                <stop offset="100%" stop-color="#475569"/>
+              </linearGradient>
+              <linearGradient id="d20SilverFacet" x1="18" y1="12" x2="46" y2="50" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.75"/>
+                <stop offset="50%" stop-color="#cbd5e1" stop-opacity="0.4"/>
+                <stop offset="100%" stop-color="#334155" stop-opacity="0.55"/>
+              </linearGradient>
+            </defs>
+            <!-- Silhueta hexagonal do d20 -->
+            <polygon points="32,4 56,18 56,46 32,60 8,46 8,18" fill="url(#d20SilverOuter)" stroke="#e2e8f0" stroke-width="1.6" stroke-linejoin="round"/>
+            <!-- Triângulo central -->
+            <polygon points="32,14 48,40 16,40" fill="url(#d20SilverFacet)" stroke="#f1f5f9" stroke-width="1.2" stroke-linejoin="round"/>
+            <!-- Arestas do icosaedro -->
+            <g stroke="#e2e8f0" stroke-opacity="0.75" stroke-width="1.1" stroke-linejoin="round">
+              <line x1="32" y1="4" x2="32" y2="14"/>
+              <line x1="32" y1="14" x2="8" y2="18"/>
+              <line x1="32" y1="14" x2="56" y2="18"/>
+              <line x1="16" y1="40" x2="8" y2="18"/>
+              <line x1="48" y1="40" x2="56" y2="18"/>
+              <line x1="16" y1="40" x2="8" y2="46"/>
+              <line x1="48" y1="40" x2="56" y2="46"/>
+              <line x1="16" y1="40" x2="32" y2="60"/>
+              <line x1="48" y1="40" x2="32" y2="60"/>
+            </g>
+            <!-- Número 20 na face central -->
+            <text x="32" y="34" text-anchor="middle" fill="#0f172a" font-family="Cinzel, Georgia, serif" font-size="11" font-weight="800">20</text>
+          </svg>
+        </div>
+        <h1 id="lobbyTitle" class="font-serif text-xl sm:text-2xl font-bold text-amber-100">Mesa de RPG Online</h1>
+        <p id="lobbySubtitle" class="text-xs text-slate-400 mt-1">Crie uma nova sala ou entre com um link de convite</p>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <!-- Badge de convite (mostrado quando há ?mesa=ID na URL) -->
+        <div id="lobbyInviteBanner" class="hidden rounded-2xl bg-amber-500/10 border border-amber-500/40 p-3.5 text-center">
+          <p class="text-[11px] uppercase tracking-wider font-bold text-amber-300">Você foi convidado para uma mesa!</p>
+          <p id="lobbyInviteRoomLabel" class="text-xs text-slate-200 mt-1 font-mono"></p>
+        </div>
+
+        <!-- Nome do Jogador / Personagem -->
+        <div>
+          <label for="lobbyPlayerName" class="block text-xs font-semibold text-slate-300 mb-1.5">Seu Nome (ou do Personagem)</label>
+          <input
+            id="lobbyPlayerName"
+            type="text"
+            placeholder="Ex: Lyra Vento-Prata"
+            class="w-full bg-[#1a1826] border border-[#2c2840] focus:border-amber-500/70 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none"
+          />
+        </div>
+
+        <!-- Cor do Avatar -->
+        <div class="flex items-center justify-between gap-3 bg-[#1a1826] border border-[#2c2840] rounded-xl px-3.5 py-2.5">
+          <div>
+            <p class="text-xs font-semibold text-slate-200">Cor do Avatar</p>
+            <p class="text-[10px] text-slate-400">Usada no chat e na lista de personagens</p>
+          </div>
+          <input id="lobbyPlayerColor" type="color" value="#8b5cf6" class="w-9 h-9 rounded-lg cursor-pointer bg-transparent border border-[#2c2840]" />
+        </div>
+
+        <!-- Campo de Nome da Mesa (visível apenas ao criar sala nova) -->
+        <div id="lobbyTableNameGroup">
+          <label for="lobbyTableName" class="block text-xs font-semibold text-slate-300 mb-1.5">Nome da Nova Mesa</label>
+          <input
+            id="lobbyTableName"
+            type="text"
+            value="Crônicas da Névoa Eterna"
+            placeholder="Ex: A Maldição da Torre"
+            class="w-full bg-[#1a1826] border border-[#2c2840] focus:border-purple-500/70 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none"
+          />
+        </div>
+
+        <!-- Botão principal: Entrar (convite) ou Criar Nova Sala -->
+        <button
+          id="lobbyPrimaryBtn"
+          type="button"
+          onclick="handleLobbyPrimaryAction()"
+          class="w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 to-amber-500 hover:from-purple-500 hover:to-amber-400 text-white font-serif font-bold text-sm tracking-wide uppercase shadow-lg shadow-purple-900/30 transition-all active:scale-95"
+        >
+          Criar Nova Sala
+        </button>
+
+        <!-- Divisor e opção de entrar em sala existente -->
+        <div id="lobbyJoinExistingSection" class="pt-3 border-t border-[#2c2840] space-y-2.5">
+          <label for="lobbyJoinCodeInput" class="block text-[11px] uppercase tracking-wider font-semibold text-slate-400 text-center">Ou entre em uma sala existente</label>
+          <div class="flex items-center gap-2">
+            <input
+              id="lobbyJoinCodeInput"
+              type="text"
+              placeholder="Cole o link ou código da sala..."
+              class="flex-1 bg-[#1a1826] border border-[#2c2840] focus:border-amber-500/60 rounded-xl px-3 py-2 text-xs text-slate-200 placeholder-slate-500 outline-none"
+            />
+            <button
+              type="button"
+              onclick="handleJoinExistingRoom()"
+              class="px-4 py-2 rounded-xl bg-[#1a1826] hover:bg-[#242036] border border-[#2c2840] text-amber-300 text-xs font-bold shrink-0 transition-all"
+            >
+              Entrar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SEÇÃO: APOIE O PROJETO (QR CODE) ==================== -->
+    <div class="w-full max-w-md bg-[#13121b]/90 border border-[#2c2840] rounded-2xl p-4 shadow-xl flex items-center gap-4 shrink-0">
+      <!-- Substitua o src abaixo pelo link ou caminho da sua imagem de QR Code (ex: qrcode.png) -->
+      <div class="w-20 h-20 rounded-xl bg-white p-1.5 shrink-0 flex items-center justify-center border border-amber-500/30 shadow">
+        <img
+          id="supportQrCodeImg"
+          src="https://placehold.co/160x160/ffffff/13121b?text=QR+CODE"
+          alt="QR Code para apoiar o projeto"
+          class="w-full h-full object-contain rounded-lg"
+          onerror="this.onerror=null; this.src='https://placehold.co/160x160/ffffff/13121b?text=QR+CODE';"
+        />
+      </div>
+      <div class="flex-1 min-w-0">
+        <h2 class="font-serif text-xs font-bold uppercase tracking-wider text-amber-300">Apoie o Projeto</h2>
+        <p class="text-[11px] text-slate-400 leading-relaxed mt-0.5">
+          Curtiu a mesa? Escaneie o QR Code ao lado para contribuir e ajudar a manter o <strong class="text-slate-200">joga ai!!</strong> no ar!
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de aviso rápido -->
+  <div id="toastNotification" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600/95 border border-emerald-400/50 text-white text-xs font-semibold shadow-2xl">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+    <span id="toastText">Link copiado!</span>
+  </div>
+
+  <!-- ==================== OVERLAY: ARENA 3D DE ROLAGEM DE DADOS ==================== -->
+  <div
+    id="diceArenaOverlay"
+    onclick="hideDiceArena()"
+    class="dice-arena-backdrop fixed inset-0 z-50 hidden items-center justify-center backdrop-blur-sm p-6 cursor-pointer"
+  >
+    <div class="flex flex-col items-center max-w-3xl w-full" onclick="event.stopPropagation()">
+      <div id="diceArenaHeader" class="text-center mb-6">
+        <p id="diceArenaSpeaker" class="text-xs uppercase tracking-[0.22em] text-amber-300/90 font-semibold mb-1">Rolagem</p>
+        <h3 id="diceArenaFormula" class="font-serif text-xl sm:text-2xl font-bold text-white">1d20</h3>
+      </div>
+
+      <!-- Grade onde os dados 3D são renderizados -->
+      <div id="diceArenaStage" class="flex flex-wrap items-center justify-center gap-6 sm:gap-8 min-h-[140px]"></div>
+
+      <!-- Resumo do total -->
+      <div id="diceArenaSummary" class="mt-7 text-center opacity-0 transition-all duration-300 translate-y-2">
+        <div class="inline-flex items-center gap-3 px-6 py-2.5 rounded-2xl bg-[#1a1826]/90 border border-[#2c2840] shadow-2xl">
+          <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Total</span>
+          <span id="diceArenaTotal" class="font-serif text-4xl font-extrabold text-amber-300">0</span>
+        </div>
+        <p id="diceArenaBadge" class="mt-2.5 text-xs font-bold uppercase tracking-[0.2em]"></p>
+        <p class="mt-3 text-[11px] text-slate-500">Clique fora para fechar</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LÓGICA JAVASCRIPT ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ==================== CONFIGURAÇÃO DE SINCRONIZAÇÃO EM TEMPO REAL ====================
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'joga-ai-rpg';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let currentRoomId = null;
+    let roomUnsubscribe = null;
+    let isApplyingRemoteState = false;
+    let syncSaveTimeout = null;
+
+    async function initCloudSync() {
+      try {
+        if (typeof __firebase_config === 'undefined') return;
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        currentUser = auth.currentUser;
+      } catch (err) {
+        console.warn('Modo offline ativado (localStorage):', err);
+      }
+    }
+
+    function getRoomDocRef(roomId) {
+      return doc(db, 'artifacts', appId, 'public', 'data', 'rpg_rooms', roomId);
+    }
+
+    function subscribeToRoom(roomId) {
+      if (!db || !currentUser || !roomId) return;
+      if (roomUnsubscribe) roomUnsubscribe();
+
+      const statusText = document.getElementById('saveStatusText');
+      if (statusText) statusText.textContent = 'Sincronizado';
+
+      roomUnsubscribe = onSnapshot(
+        getRoomDocRef(roomId),
+        (snapshot) => {
+          if (!snapshot.exists()) return;
+          const remote = snapshot.data();
+          if (!remote) return;
+
+          isApplyingRemoteState = true;
+          try {
+            state = {
+              title: remote.title || state.title,
+              characters: Array.isArray(remote.characters) ? remote.characters : state.characters,
+              messages: Array.isArray(remote.messages) ? remote.messages : state.messages,
+              notes: typeof remote.notes === 'string' ? remote.notes : state.notes
+            };
+            const titleInput = document.getElementById('tableTitleInput');
+            const notesInput = document.getElementById('tableNotes');
+            if (titleInput && document.activeElement !== titleInput) {
+              titleInput.value = state.title;
+              document.title = `${state.title || 'Mesa de RPG'} — Mesa de RPG Online`;
+            }
+            if (notesInput && document.activeElement !== notesInput) {
+              notesInput.value = state.notes;
+            }
+            renderCharacters();
+            renderChat();
+          } finally {
+            isApplyingRemoteState = false;
+          }
+        },
+        (error) => {
+          console.warn('Erro na sincronização em tempo real:', error);
+        }
+      );
+    }
+
+    function pushStateToRoom() {
+      if (!db || !currentUser || !currentRoomId || isApplyingRemoteState) return;
+      clearTimeout(syncSaveTimeout);
+      syncSaveTimeout = setTimeout(async () => {
+        try {
+          await setDoc(getRoomDocRef(currentRoomId), {
+            title: state.title,
+            characters: state.characters,
+            messages: state.messages.slice(-200),
+            notes: state.notes,
+            updatedAt: Date.now()
+          });
+        } catch (err) {
+          console.warn('Falha ao salvar na nuvem (mantendo local):', err);
+        }
+      }, 150);
+    }
+
+    // Chave única usada no localStorage para salvar todo o estado da mesa
+    const STORAGE_KEY = 'mythic_dice_rpg_state_v1';
+    const SOUND_KEY = 'mythic_dice_sound_enabled';
+    const defaultState = {
+      title: 'Crônicas da Névoa Eterna',
+      macros: [
+        { id: 'mac-1', name: 'Ataque + Dano (Espada)', formula: '1d20+5 | 1d8+3', desc: 'Combo de ataque corpo a corpo' },
+        { id: 'mac-2', name: 'Ataque + Furtivo', formula: '1d20+6 | 1d6+4 | 2d6', desc: 'Acerto com dano furtivo extra' },
+        { id: 'mac-3', name: 'Bola de Fogo', formula: '8d6', desc: 'Dano mágico em área' },
+        { id: 'mac-4', name: 'Mísseis Mágicos', formula: '3d4+3', desc: 'Dano arcano certeiro' },
+        { id: 'mac-5', name: 'Cura Divina', formula: '2d8+4', desc: 'Restaura Pontos de Vida' },
+        { id: 'mac-6', name: 'Iniciativa', formula: '1d20+3', desc: 'Ordem de turno no combate' }
+      ],
+      characters: [
+        {
+          id: 'gm-1',
+          name: 'Mestre Arcano',
+          charClass: 'Narrador',
+          role: 'gm',
+          hp: 100,
+          maxHp: 100,
+          mp: 100,
+          maxMp: 100,
+          color: '#f59e0b'
+        }
+      ],
+      messages: [],
+      notes: ''
+    };
+
+    // Estado inicial da aplicação
+    let state = loadState();
+    let isOOC = false;
+    let selectedDie = 20;
+    let diceQty = 1;
+    let diceMod = 0;
+    let rollMode = 'normal';
+    let arenaHideTimer = null;
+
+    // Áudio (Web Audio API)
+    let soundEnabled = localStorage.getItem(SOUND_KEY) !== 'false';
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function updateSoundButtonUI() {
+      const iconOn = document.getElementById('soundIconOn');
+      const iconOff = document.getElementById('soundIconOff');
+      const label = document.getElementById('soundLabel');
+      if (!iconOn || !iconOff || !label) return;
+      if (soundEnabled) {
+        iconOn.classList.remove('hidden');
+        iconOff.classList.add('hidden');
+        label.textContent = 'Som';
+      } else {
+        iconOn.classList.add('hidden');
+        iconOff.classList.remove('hidden');
+        label.textContent = 'Mudo';
+      }
+    }
+
+    // ==================== MACROS & COMBOS ====================
+    function renderMacros() {
+      const list = document.getElementById('macrosList');
+      if (!list) return;
+      if (!Array.isArray(state.macros)) {
+        state.macros = JSON.parse(JSON.stringify(defaultState.macros));
+      }
+
+      if (state.macros.length === 0) {
+        list.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">Nenhum macro salvo. Clique em <strong>+ Macro</strong> para criar.</p>`;
+        return;
+      }
+
+      list.innerHTML = state.macros.map(m => `
+        <div class="bg-[#1a1826] border border-[#2c2840] hover:border-amber-500/50 rounded-xl p-2.5 transition-all group">
+          <div class="flex items-start justify-between gap-2">
+            <button type="button" onclick="runMacro('${m.id}')" class="flex-1 text-left min-w-0">
+              <div class="text-xs font-bold text-amber-100 group-hover:text-amber-300 transition-colors truncate">${escapeHtml(m.name)}</div>
+              <div class="text-[10px] font-mono text-purple-300 mt-0.5 truncate">${escapeHtml(m.formula)}</div>
+              ${m.desc ? `<div class="text-[10px] text-slate-400 mt-0.5 truncate">${escapeHtml(m.desc)}</div>` : ''}
+            </button>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="runMacro('${m.id}')" class="px-2 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-[#0c0b10] text-[10px] font-bold transition-all" title="Rolar combo">
+                Rolar
+              </button>
+              <button type="button" onclick="deleteMacro('${m.id}')" class="p-1 text-slate-500 hover:text-rose-400 rounded" title="Excluir macro">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleNewMacroForm() {
+      const form = document.getElementById('newMacroForm');
+      if (!form) return;
+      form.classList.toggle('hidden');
+      if (!form.classList.contains('hidden')) {
+        document.getElementById('macroNameInput').focus();
+      }
+    }
+
+    function addCustomMacro(event) {
+      event.preventDefault();
+      const nameInput = document.getElementById('macroNameInput');
+      const formulaInput = document.getElementById('macroFormulaInput');
+      const name = nameInput.value.trim();
+      const formula = formulaInput.value.trim();
+      if (!name || !formula) return;
+
+      if (!Array.isArray(state.macros)) state.macros = [];
+      state.macros.unshift({
+        id: 'mac-' + Date.now(),
+        name,
+        formula,
+        desc: 'Combo personalizado'
+      });
+
+      nameInput.value = '';
+      formulaInput.value = '';
+      document.getElementById('newMacroForm').classList.add('hidden');
+      saveState();
+      renderMacros();
+      showToast('Macro salvo!');
+    }
+
+    function deleteMacro(id) {
+      if (!Array.isArray(state.macros)) return;
+      state.macros = state.macros.filter(m => m.id !== id);
+      saveState();
+      renderMacros();
+    }
+
+    function runMacro(id) {
+      const macro = (state.macros || []).find(m => m.id === id);
+      if (!macro) return;
+      const parts = macro.formula.split('|').map(p => p.trim()).filter(Boolean);
+      parts.forEach((part, idx) => {
+        const parsed = parseRollCommand('/r ' + part);
+        if (parsed) {
+          parsed.label = parts.length > 1 ? `${macro.name} (${idx + 1}/${parts.length})` : macro.name;
+          executeRoll(parsed);
+        }
+      });
+    }
+
+    // ==================== ABAS (DIREITA & MOBILE) ====================
+    function switchRightTab(tab) {
+      const macrosPanel = document.getElementById('rightPanel-macros');
+      const notesPanel = document.getElementById('rightPanel-notes');
+      const macrosBtn = document.getElementById('rightTab-macros');
+      const notesBtn = document.getElementById('rightTab-notes');
+
+      if (tab === 'macros' || tab === 'dice') {
+        macrosPanel.classList.remove('hidden');
+        macrosPanel.classList.add('flex');
+        notesPanel.classList.add('hidden');
+        notesPanel.classList.remove('flex');
+        macrosBtn.className = 'flex-1 py-3 font-serif text-xs font-bold uppercase tracking-wider text-amber-300 border-b-2 border-amber-400 transition-colors';
+        notesBtn.className = 'flex-1 py-3 font-serif text-xs font-bold uppercase tracking-wider text-slate-400 border-b-2 border-transparent hover:text-slate-200 transition-colors';
+      } else {
+        macrosPanel.classList.add('hidden');
+        macrosPanel.classList.remove('flex');
+        notesPanel.classList.remove('hidden');
+        notesPanel.classList.add('flex');
+        notesBtn.className = 'flex-1 py-3 font-serif text-xs font-bold uppercase tracking-wider text-amber-300 border-b-2 border-amber-400 transition-colors';
+        macrosBtn.className = 'flex-1 py-3 font-serif text-xs font-bold uppercase tracking-wider text-slate-400 border-b-2 border-transparent hover:text-slate-200 transition-colors';
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem(SOUND_KEY, String(soundEnabled));
+      updateSoundButtonUI();
+      if (soundEnabled) {
+        // Pequeno clique de confirmação ao ativar
+        playWoodClick(0.9);
+      }
+    }
+
+    // Simula um impacto seco de dado na mesa de madeira
+    function playWoodClick(volume = 0.25, delay = 0) {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+
+      const t = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      const baseFreq = 160 + Math.random() * 140;
+      osc.frequency.setValueAtTime(baseFreq, t);
+      osc.frequency.exponentialRampToValueAtTime(55, t + 0.045);
+
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(volume, t + 0.004);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.055);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.06);
+    }
+
+    // Sequência de chacoalhar/quicar dos dados durante a animação 3D
+    function playDiceRollSound(diceCount = 1) {
+      if (!soundEnabled) return;
+      const hits = Math.min(10, 5 + diceCount);
+      for (let i = 0; i < hits; i++) {
+        const delay = i * (0.095 + Math.random() * 0.04);
+        const vol = 0.28 - (i * 0.018);
+        playWoodClick(Math.max(0.08, vol), delay);
+      }
+      // Clique seco final ao parar
+      playWoodClick(0.32, 1.08);
+    }
+
+    // Fanfarra mística curta para Acerto Crítico (d20 natural 20)
+    function playCritSuccessSound() {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const notes = [523.25, 659.25, 783.99, 1046.5]; // Dó, Mi, Sol, Dó
+      const start = ctx.currentTime + 1.12;
+      notes.forEach((freq, idx) => {
+        const t = start + idx * 0.09;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.22, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.45);
+      });
+    }
+
+    // Som grave dramático para Falha Crítica (d20 natural 1)
+    function playCritFailSound() {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const start = ctx.currentTime + 1.12;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(140, start);
+      osc.frequency.exponentialRampToValueAtTime(52, start + 0.55);
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(420, start);
+
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.linearRampToValueAtTime(0.18, start + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.6);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.65);
+    }
+
+    // ==================== ARENA 3D DE ROLAGEM ====================
+    function showDiceArena(rollMsg) {
+      const overlay = document.getElementById('diceArenaOverlay');
+      const stage = document.getElementById('diceArenaStage');
+      const speakerEl = document.getElementById('diceArenaSpeaker');
+      const formulaEl = document.getElementById('diceArenaFormula');
+      const summary = document.getElementById('diceArenaSummary');
+      const totalEl = document.getElementById('diceArenaTotal');
+      const badgeEl = document.getElementById('diceArenaBadge');
+
+      if (arenaHideTimer) clearTimeout(arenaHideTimer);
+
+      speakerEl.textContent = `${rollMsg.speakerName}${rollMsg.label ? ' • ' + rollMsg.label : ''}`;
+      formulaEl.textContent = rollMsg.formula + (rollMsg.mode === 'advantage' ? ' (Vantagem)' : rollMsg.mode === 'disadvantage' ? ' (Desvantagem)' : '');
+
+      // Esconde resumo enquanto os dados giram
+      summary.classList.add('opacity-0', 'translate-y-2');
+      badgeEl.textContent = '';
+
+      // Limita visualmente até 8 dados 3D simultâneos para manter performance
+      const visibleRolls = rollMsg.rolls.slice(0, 8);
+      stage.innerHTML = visibleRolls.map((val, idx) => {
+        const isD20 = rollMsg.sides === 20;
+        const isCritS = isD20 && val === 20 && rollMsg.crit === 'success';
+        const isCritF = isD20 && val === 1 && rollMsg.crit === 'fail';
+        const isKept = (rollMsg.mode === 'normal') || (val === rollMsg.keptRoll);
+        const cubeClasses = [
+          'die-3d-cube',
+          'die-3d-rolling',
+          `shape-d${rollMsg.sides}`,
+          isD20 ? 'is-d20' : '',
+          isCritS ? 'crit-success' : '',
+          isCritF ? 'crit-fail' : ''
+        ].filter(Boolean).join(' ');
+
+        const randFace = () => Math.floor(Math.random() * rollMsg.sides) + 1;
+        const delay = (idx * 0.05).toFixed(2);
+
+        return `
+          <div class="dice-3d-wrapper ${!isKept ? 'opacity-45 scale-90' : ''}">
+            <div class="${cubeClasses}" style="animation-delay: ${delay}s;">
+              <div class="die-3d-face die-front">
+                <span class="text-[10px] uppercase tracking-widest opacity-60 font-sans mb-0.5">d${rollMsg.sides}</span>
+                <span class="text-3xl leading-none">${val}</span>
+              </div>
+              <div class="die-3d-face die-back"><span class="text-2xl opacity-70">${randFace()}</span></div>
+              <div class="die-3d-face die-right"><span class="text-2xl opacity-70">${randFace()}</span></div>
+              <div class="die-3d-face die-left"><span class="text-2xl opacity-70">${randFace()}</span></div>
+              <div class="die-3d-face die-top"><span class="text-2xl opacity-70">${randFace()}</span></div>
+              <div class="die-3d-face die-bottom"><span class="text-2xl opacity-70">${randFace()}</span></div>
+            </div>
+            <div class="dice-3d-shadow dice-shadow-anim" style="animation-delay: ${delay}s;"></div>
+          </div>
+        `;
+      }).join('');
+
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+
+      // Dispara os efeitos sonoros
+      playDiceRollSound(visibleRolls.length);
+      if (rollMsg.crit === 'success') playCritSuccessSound();
+      if (rollMsg.crit === 'fail') playCritFailSound();
+
+      // Mostra o total após os dados pararem
+      setTimeout(() => {
+        totalEl.textContent = rollMsg.total;
+        if (rollMsg.crit === 'success') {
+          totalEl.className = 'font-serif text-4xl font-extrabold text-amber-300';
+          badgeEl.textContent = '✦ ACERTO CRÍTICO! ✦';
+          badgeEl.className = 'mt-2.5 text-xs font-bold uppercase tracking-[0.2em] text-amber-300';
+        } else if (rollMsg.crit === 'fail') {
+          totalEl.className = 'font-serif text-4xl font-extrabold text-rose-400';
+          badgeEl.textContent = '✖ FALHA CRÍTICA ✖';
+          badgeEl.className = 'mt-2.5 text-xs font-bold uppercase tracking-[0.2em] text-rose-400';
+        } else {
+          totalEl.className = 'font-serif text-4xl font-extrabold text-white';
+          badgeEl.textContent = '';
+        }
+        summary.classList.remove('opacity-0', 'translate-y-2');
+      }, 1150);
+
+      // Fecha automaticamente após 3.6 segundos
+      arenaHideTimer = setTimeout(() => {
+        hideDiceArena();
+      }, 3600);
+    }
+
+    function hideDiceArena() {
+      const overlay = document.getElementById('diceArenaOverlay');
+      if (arenaHideTimer) clearTimeout(arenaHideTimer);
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    // ==================== PERSISTÊNCIA (LOCALSTORAGE) ====================
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {
+        console.warn('Não foi possível carregar o estado salvo:', e);
+      }
+      return JSON.parse(JSON.stringify(defaultState));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY + (currentRoomId ? '_' + currentRoomId : ''), JSON.stringify(state));
+        flashSaveStatus();
+        pushStateToRoom();
+      } catch (e) {
+        console.warn('Erro ao salvar no localStorage:', e);
+      }
+    }
+
+    // ==================== SALAS COMPARTILHÁVEIS, LOBBY & CONVITE ====================
+    function generateRoomId() {
+      if (window.crypto && crypto.randomUUID) {
+        return crypto.randomUUID().slice(0, 8);
+      }
+      return Math.random().toString(36).slice(2, 10);
+    }
+
+    function getRoomIdFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('mesa');
+    }
+
+    function extractRoomId(input) {
+      const trimmed = (input || '').trim();
+      if (!trimmed) return '';
+      try {
+        const url = new URL(trimmed);
+        return url.searchParams.get('mesa') || trimmed;
+      } catch {
+        const match = trimmed.match(/mesa=([a-zA-Z0-9_-]+)/);
+        return match ? match[1] : trimmed;
+      }
+    }
+
+    function getRoomShareUrl(roomId) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('mesa', roomId);
+      return url.toString();
+    }
+
+    function safeReplaceUrl(roomId) {
+      // Evita SecurityError quando executado em URLs blob: (ex.: pré-visualizações em iframe)
+      if (window.location.protocol === 'blob:') return;
+      try {
+        window.history.replaceState({}, '', getRoomShareUrl(roomId));
+      } catch (err) {
+        console.warn('Não foi possível atualizar a URL do navegador:', err);
+      }
+    }
+
+    function showToast(text) {
+      const toast = document.getElementById('toastNotification');
+      const label = document.getElementById('toastText');
+      if (!toast || !label) return;
+      label.textContent = text;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2600);
+    }
+
+    function openInviteModal() {
+      if (!currentRoomId) {
+        currentRoomId = generateRoomId();
+        safeReplaceUrl(currentRoomId);
+      }
+      document.getElementById('inviteRoomId').value = currentRoomId;
+      document.getElementById('inviteLinkInput').value = getRoomShareUrl(currentRoomId);
+      document.getElementById('inviteCopyFeedback').classList.add('hidden');
+      const modal = document.getElementById('inviteModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeInviteModal() {
+      const modal = document.getElementById('inviteModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyInviteLink() {
+      const input = document.getElementById('inviteLinkInput');
+      input.focus();
+      input.select();
+      try {
+        document.execCommand('copy');
+        document.getElementById('inviteCopyFeedback').classList.remove('hidden');
+        showToast('Link copiado!');
+      } catch (e) {
+        showToast('Selecione e copie o link manualmente.');
+      }
+    }
+
+    async function enterRoom({ roomId, playerName, playerColor, tableName, isCreating }) {
+      currentRoomId = roomId;
+      safeReplaceUrl(roomId);
+
+      // Tenta carregar dados existentes da sala online
+      let loadedRemote = false;
+      if (db && currentUser && !isCreating) {
+        try {
+          const snap = await getDoc(getRoomDocRef(roomId));
+          if (snap.exists()) {
+            const remote = snap.data();
+            state = {
+              title: remote.title || 'Mesa de RPG',
+              characters: Array.isArray(remote.characters) ? remote.characters : [],
+              messages: Array.isArray(remote.messages) ? remote.messages : [],
+              notes: typeof remote.notes === 'string' ? remote.notes : ''
+            };
+            loadedRemote = true;
+          }
+        } catch (err) {
+          console.warn('Falha ao ler sala online:', err);
+        }
+      }
+
+      if (!loadedRemote) {
+        const localSaved = localStorage.getItem(STORAGE_KEY + '_' + roomId);
+        if (localSaved) {
+          try { state = JSON.parse(localSaved); } catch {}
+        } else {
+          state = JSON.parse(JSON.stringify(defaultState));
+          if (isCreating && tableName) {
+            state.title = tableName;
+          }
+        }
+      }
+
+      // Garante que o jogador esteja na lista de personagens
+      const cleanName = (playerName || '').trim() || 'Aventureiro';
+      const existingChar = state.characters.find(c => c.name.toLowerCase() === cleanName.toLowerCase());
+      let activeId = existingChar ? existingChar.id : null;
+
+      if (!existingChar) {
+        const newChar = {
+          id: 'p-' + Date.now() + '-' + Math.random().toString(16).slice(2, 5),
+          name: cleanName,
+          charClass: isCreating ? 'Mestre / Jogador' : 'Jogador',
+          role: isCreating ? 'gm' : 'player',
+          hp: 30,
+          maxHp: 30,
+          mp: 20,
+          maxMp: 20,
+          color: playerColor || '#8b5cf6'
+        };
+        state.characters.push(newChar);
+        activeId = newChar.id;
+      }
+
+      // Atualiza interface e salva
+      document.getElementById('tableTitleInput').value = state.title;
+      document.title = `${state.title} — Mesa de RPG Online`;
+      document.getElementById('tableNotes').value = state.notes || '';
+      renderCharacters();
+      if (activeId) {
+        document.getElementById('speakerSelect').value = activeId;
+      }
+      renderChat();
+
+      // Fecha lobby e ativa sincronização
+      document.getElementById('lobbyOverlay').classList.add('hidden');
+      saveState();
+      subscribeToRoom(roomId);
+      showToast(isCreating ? 'Sala criada com sucesso!' : 'Você entrou na sala!');
+    }
+
+    function handleLobbyPrimaryAction() {
+      const playerName = document.getElementById('lobbyPlayerName').value.trim() || 'Aventureiro';
+      const playerColor = document.getElementById('lobbyPlayerColor').value;
+      const urlRoomId = getRoomIdFromUrl();
+
+      if (urlRoomId) {
+        enterRoom({ roomId: urlRoomId, playerName, playerColor, isCreating: false });
+      } else {
+        const tableName = document.getElementById('lobbyTableName').value.trim() || 'Crônicas da Névoa Eterna';
+        const newId = generateRoomId();
+        enterRoom({ roomId: newId, playerName, playerColor, tableName, isCreating: true });
+      }
+    }
+
+    function handleJoinExistingRoom() {
+      const raw = document.getElementById('lobbyJoinCodeInput').value;
+      const roomId = extractRoomId(raw);
+      if (!roomId) {
+        showToast('Cole um código ou link válido!');
+        return;
+      }
+      const playerName = document.getElementById('lobbyPlayerName').value.trim() || 'Aventureiro';
+      const playerColor = document.getElementById('lobbyPlayerColor').value;
+      enterRoom({ roomId, playerName, playerColor, isCreating: false });
+    }
+
+    function setupLobbyUI() {
+      const urlRoomId = getRoomIdFromUrl();
+      const banner = document.getElementById('lobbyInviteBanner');
+      const roomLabel = document.getElementById('lobbyInviteRoomLabel');
+      const tableGroup = document.getElementById('lobbyTableNameGroup');
+      const primaryBtn = document.getElementById('lobbyPrimaryBtn');
+      const joinSection = document.getElementById('lobbyJoinExistingSection');
+      const subtitle = document.getElementById('lobbySubtitle');
+
+      if (urlRoomId) {
+        banner.classList.remove('hidden');
+        roomLabel.textContent = `Sala: ${urlRoomId}`;
+        tableGroup.classList.add('hidden');
+        joinSection.classList.add('hidden');
+        subtitle.textContent = 'Escolha seu nome e cor para entrar na aventura';
+        primaryBtn.textContent = 'Entrar na Sala';
+      } else {
+        banner.classList.add('hidden');
+        tableGroup.classList.remove('hidden');
+        joinSection.classList.remove('hidden');
+      }
+    }
+
+    function flashSaveStatus() {
+      const el = document.getElementById('saveStatus');
+      if (!el) return;
+      el.classList.add('border-emerald-500/40', 'text-emerald-300');
+      setTimeout(() => el.classList.remove('border-emerald-500/40', 'text-emerald-300'), 700);
+    }
+
+    // ==================== UTILITÁRIOS ====================
+    function getTimeNow() {
+      const now = new Date();
+      return now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function getInitials(name) {
+      return name
+        .split(' ')
+        .filter(Boolean)
+        .slice(0, 2)
+        .map(w => w[0].toUpperCase())
+        .join('');
+    }
+
+    // Renderiza avatar com imagem (se houver URL) ou iniciais como fallback
+    function renderAvatarHTML(name, color, avatarUrl, sizeClass = 'w-10 h-10', textClass = 'text-sm') {
+      const initials = escapeHtml(getInitials(name || '?'));
+      const safeUrl = (avatarUrl || '').trim();
+      if (safeUrl) {
+        return `
+          <div
+            class="${sizeClass} rounded-xl overflow-hidden shrink-0 shadow-md flex items-center justify-center font-serif font-bold ${textClass} text-white relative"
+            style="background: linear-gradient(135deg, ${color}, #13121b); border: 1px solid ${color}88;"
+          >
+            <img
+              src="${escapeHtml(safeUrl)}"
+              alt="${escapeHtml(name)}"
+              class="w-full h-full object-cover"
+              onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.classList.remove('hidden');"
+            />
+            <span class="hidden">${initials}</span>
+          </div>
+        `;
+      }
+      return `
+        <div
+          class="${sizeClass} rounded-xl flex items-center justify-center font-serif font-bold ${textClass} text-white shrink-0 shadow-md"
+          style="background: linear-gradient(135deg, ${color}, #13121b); border: 1px solid ${color}88;"
+        >
+          ${initials}
+        </div>
+      `;
+    }
+
+    // ==================== RENDERIZAÇÃO: PERSONAGENS ====================
+    function renderCharacters() {
+      const list = document.getElementById('charactersList');
+      const select = document.getElementById('speakerSelect');
+      const countLabel = document.getElementById('charCountLabel');
+      const currentSpeaker = select.value;
+
+      countLabel.textContent = `${state.characters.length} ${state.characters.length === 1 ? 'na mesa' : 'na mesa'}`;
+
+      // Renderiza cards na coluna esquerda
+      list.innerHTML = state.characters.map(c => {
+        const pct = Math.max(0, Math.min(100, Math.round((c.hp / c.maxHp) * 100)));
+        const hpBarColor = pct > 50 ? 'bg-emerald-500' : pct > 25 ? 'bg-amber-500' : 'bg-rose-500';
+        const mp = typeof c.mp === 'number' ? c.mp : 20;
+        const maxMp = typeof c.maxMp === 'number' ? c.maxMp : 20;
+        const mpPct = maxMp > 0 ? Math.max(0, Math.min(100, Math.round((mp / maxMp) * 100))) : 0;
+        const isGM = c.role === 'gm';
+
+        return `
+          <div class="bg-[#1a1826] border border-[#2c2840] hover:border-[#474166] rounded-2xl p-3 transition-all group">
+            <div class="flex items-start gap-3">
+              <!-- Avatar -->
+              ${renderAvatarHTML(c.name, c.color, c.avatar, 'w-10 h-10', 'text-sm')}
+
+              <!-- Info -->
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <h3 class="text-sm font-semibold text-slate-100 truncate">${escapeHtml(c.name)}</h3>
+                  ${isGM ? `<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 shrink-0">GM</span>` : ''}
+                </div>
+                <p class="text-[11px] text-slate-400 truncate">${escapeHtml(c.charClass)}</p>
+              </div>
+
+              <!-- Ações editar/excluir -->
+              <div class="flex items-center gap-1 opacity-70 group-hover:opacity-100 transition-opacity">
+                <button onclick="openCharModal('${c.id}')" class="p-1 text-slate-400 hover:text-amber-300 rounded" title="Editar">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                </button>
+                <button onclick="deleteCharacter('${c.id}')" class="p-1 text-slate-400 hover:text-rose-400 rounded" title="Excluir">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Barra de HP -->
+            ${!isGM ? `
+              <div class="mt-3">
+                <div class="flex items-center justify-between text-[11px] mb-1">
+                  <span class="text-slate-400 font-medium">Vida (HP)</span>
+                  <div class="flex items-center gap-1.5">
+                    <button onclick="changeHp('${c.id}', -1)" class="w-5 h-5 rounded bg-[#13121b] hover:bg-rose-500/30 text-rose-300 font-bold leading-none flex items-center justify-center transition-colors">-</button>
+                    <span class="font-bold text-slate-100 min-w-[44px] text-center">${c.hp}/${c.maxHp}</span>
+                    <button onclick="changeHp('${c.id}', 1)" class="w-5 h-5 rounded bg-[#13121b] hover:bg-emerald-500/30 text-emerald-300 font-bold leading-none flex items-center justify-center transition-colors">+</button>
+                  </div>
+                </div>
+                <div class="w-full h-2 bg-[#0c0b10] rounded-full overflow-hidden border border-[#2c2840]">
+                  <div class="h-full ${hpBarColor} transition-all duration-300" style="width: ${pct}%"></div>
+                </div>
+              </div>
+
+              <!-- Barra de Pontos de Magia (PM) -->
+              <div class="mt-2.5">
+                <div class="flex items-center justify-between text-[11px] mb-1">
+                  <span class="text-sky-300/90 font-medium">Pontos de Magia</span>
+                  <div class="flex items-center gap-1.5">
+                    <button onclick="changeMp('${c.id}', -1)" class="w-5 h-5 rounded bg-[#13121b] hover:bg-rose-500/30 text-rose-300 font-bold leading-none flex items-center justify-center transition-colors">-</button>
+                    <span class="font-bold text-slate-100 min-w-[44px] text-center">${mp}/${maxMp}</span>
+                    <button onclick="changeMp('${c.id}', 1)" class="w-5 h-5 rounded bg-[#13121b] hover:bg-sky-500/30 text-sky-300 font-bold leading-none flex items-center justify-center transition-colors">+</button>
+                  </div>
+                </div>
+                <div class="w-full h-2 bg-[#0c0b10] rounded-full overflow-hidden border border-[#2c2840]">
+                  <div class="h-full bg-gradient-to-r from-sky-500 to-indigo-500 transition-all duration-300" style="width: ${mpPct}%"></div>
+                </div>
+              </div>
+            ` : `
+              <div class="mt-2.5 text-[10px] text-amber-400/80 flex items-center gap-1">
+                <span>✦</span> Controlador da narrativa
+              </div>
+            `}
+          </div>
+        `;
+      }).join('');
+
+      // Atualiza seletor "Falando como"
+      select.innerHTML = state.characters.map(c =>
+        `<option value="${c.id}">${c.role === 'gm' ? '👑 ' : ''}${escapeHtml(c.name)}</option>`
+      ).join('');
+
+      if (currentSpeaker && state.characters.some(c => c.id === currentSpeaker)) {
+        select.value = currentSpeaker;
+      }
+    }
+
+    function changeHp(id, delta) {
+      const char = state.characters.find(c => c.id === id);
+      if (!char) return;
+      char.hp = Math.max(0, Math.min(char.maxHp, char.hp + delta));
+      saveState();
+      renderCharacters();
+    }
+
+    function changeMp(id, delta) {
+      const char = state.characters.find(c => c.id === id);
+      if (!char) return;
+      if (typeof char.maxMp !== 'number') char.maxMp = 20;
+      if (typeof char.mp !== 'number') char.mp = 20;
+      char.mp = Math.max(0, Math.min(char.maxMp, char.mp + delta));
+      saveState();
+      renderCharacters();
+    }
+
+    function deleteCharacter(id) {
+      if (state.characters.length <= 1) return;
+      state.characters = state.characters.filter(c => c.id !== id);
+      saveState();
+      renderCharacters();
+    }
+
+    // Modal de personagem
+    let pendingCharAvatarData = '';
+
+    function handleCharAvatarFileSelect(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showToast('Selecione um arquivo de imagem válido.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        pendingCharAvatarData = e.target.result || '';
+        const previewWrap = document.getElementById('charAvatarPreviewWrap');
+        const previewImg = document.getElementById('charAvatarPreview');
+        const fileLabel = document.getElementById('charAvatarFileLabel');
+        if (previewImg && previewWrap) {
+          previewImg.src = pendingCharAvatarData;
+          previewWrap.classList.remove('hidden');
+        }
+        if (fileLabel) fileLabel.textContent = file.name;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearCharAvatarSelection() {
+      pendingCharAvatarData = '';
+      const fileInput = document.getElementById('charAvatarFileInput');
+      const previewWrap = document.getElementById('charAvatarPreviewWrap');
+      const previewImg = document.getElementById('charAvatarPreview');
+      const fileLabel = document.getElementById('charAvatarFileLabel');
+      if (fileInput) fileInput.value = '';
+      if (previewImg) previewImg.src = '';
+      if (previewWrap) previewWrap.classList.add('hidden');
+      if (fileLabel) fileLabel.textContent = 'Escolher imagem do dispositivo';
+    }
+
+    function openCharModal(id = null) {
+      const modal = document.getElementById('charModal');
+      const title = document.getElementById('charModalTitle');
+      const editId = document.getElementById('editCharId');
+      clearCharAvatarSelection();
+
+      if (id) {
+        const c = state.characters.find(x => x.id === id);
+        if (!c) return;
+        title.textContent = 'Editar Personagem';
+        editId.value = c.id;
+        document.getElementById('charNameInput').value = c.name;
+        document.getElementById('charClassInput').value = c.charClass;
+        document.getElementById('charRoleInput').value = c.role;
+        document.getElementById('charHpInput').value = c.hp;
+        document.getElementById('charMaxHpInput').value = c.maxHp;
+        document.getElementById('charMpInput').value = typeof c.mp === 'number' ? c.mp : 20;
+        document.getElementById('charMaxMpInput').value = typeof c.maxMp === 'number' ? c.maxMp : 20;
+        document.getElementById('charColorInput').value = c.color;
+        if (c.avatar && c.avatar.startsWith('data:image/')) {
+          pendingCharAvatarData = c.avatar;
+          document.getElementById('charAvatarInput').value = '';
+          const previewWrap = document.getElementById('charAvatarPreviewWrap');
+          const previewImg = document.getElementById('charAvatarPreview');
+          const fileLabel = document.getElementById('charAvatarFileLabel');
+          if (previewImg && previewWrap) {
+            previewImg.src = c.avatar;
+            previewWrap.classList.remove('hidden');
+          }
+          if (fileLabel) fileLabel.textContent = 'Imagem local atual';
+        } else {
+          document.getElementById('charAvatarInput').value = c.avatar || '';
+        }
+      } else {
+        title.textContent = 'Novo Personagem';
+        editId.value = '';
+        document.getElementById('charForm').reset();
+        document.getElementById('charMpInput').value = 20;
+        document.getElementById('charMaxMpInput').value = 20;
+        document.getElementById('charColorInput').value = '#8b5cf6';
+        document.getElementById('charAvatarInput').value = '';
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCharModal() {
+      const modal = document.getElementById('charModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('charForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('editCharId').value;
+      const name = document.getElementById('charNameInput').value.trim();
+      const charClass = document.getElementById('charClassInput').value.trim();
+      const role = document.getElementById('charRoleInput').value;
+      const maxHp = Math.max(1, parseInt(document.getElementById('charMaxHpInput').value, 10) || 1);
+      const hp = Math.max(0, Math.min(maxHp, parseInt(document.getElementById('charHpInput').value, 10) || 0));
+      const maxMp = Math.max(0, parseInt(document.getElementById('charMaxMpInput').value, 10) || 0);
+      const mp = Math.max(0, Math.min(maxMp, parseInt(document.getElementById('charMpInput').value, 10) || 0));
+      const color = document.getElementById('charColorInput').value;
+      const avatar = pendingCharAvatarData || document.getElementById('charAvatarInput').value.trim();
+
+      if (!name) return;
+
+      if (id) {
+        const idx = state.characters.findIndex(c => c.id === id);
+        if (idx !== -1) {
+          state.characters[idx] = { ...state.characters[idx], name, charClass, role, hp, maxHp, mp, maxMp, color, avatar };
+        }
+      } else {
+        state.characters.push({
+          id: 'c-' + Date.now(),
+          name,
+          charClass,
+          role,
+          hp,
+          maxHp,
+          mp,
+          maxMp,
+          color,
+          avatar
+        });
+      }
+
+      saveState();
+      renderCharacters();
+      renderChat();
+      closeCharModal();
+    });
+
+    // ==================== RENDERIZAÇÃO: CHAT & ROLAGENS ====================
+    function renderChat() {
+      const feed = document.getElementById('chatFeed');
+      if (state.messages.length === 0) {
+        feed.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center text-slate-500 py-16">
+            <div class="w-12 h-12 rounded-2xl bg-[#1a1826] border border-[#2c2840] flex items-center justify-center mb-3 text-amber-400/60">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+            </div>
+            <p class="font-serif text-sm text-slate-400">O pergaminho está em branco...</p>
+            <p class="text-xs mt-1">Envie uma mensagem ou role um dado para iniciar a cena.</p>
+          </div>
+        `;
+        return;
+      }
+
+      feed.innerHTML = state.messages.map(msg => {
+        const isGM = msg.speakerRole === 'gm';
+
+        // 1. Cartão de Rolagem de Dados
+        if (msg.type === 'roll') {
+          const isCritSuccess = msg.crit === 'success';
+          const isCritFail = msg.crit === 'fail';
+          const borderClass = isCritSuccess
+            ? 'border-amber-400 bg-gradient-to-br from-amber-500/15 via-[#1a1826] to-[#1a1826] crit-success-card'
+            : isCritFail
+              ? 'border-rose-500/80 bg-gradient-to-br from-rose-500/15 via-[#1a1826] to-[#1a1826] animate-message'
+              : 'border-purple-500/40 bg-[#1a1826] animate-message';
+
+          const totalColor = isCritSuccess ? 'text-amber-300' : isCritFail ? 'text-rose-400' : 'text-white';
+          const modText = msg.mod > 0 ? `+${msg.mod}` : msg.mod < 0 ? `${msg.mod}` : '';
+          const modeLabel = msg.mode === 'advantage' ? ' • Vantagem' : msg.mode === 'disadvantage' ? ' • Desvantagem' : '';
+
+          return `
+            <div class="rounded-2xl border p-4 max-w-xl ${borderClass}">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${msg.speakerColor}"></span>
+                  <span class="text-xs font-bold text-slate-200">${escapeHtml(msg.speakerName)}</span>
+                  <span class="text-[11px] text-slate-400">${escapeHtml(msg.label || 'Rolagem de dados')}${modeLabel}</span>
+                </div>
+                <span class="text-[10px] text-slate-500">${msg.time}</span>
+              </div>
+
+              <div class="flex items-center justify-between gap-4">
+                <div class="space-y-1">
+                  <div class="text-xs text-slate-400">
+                    Fórmula: <code class="text-purple-300 bg-[#0c0b10] px-1.5 py-0.5 rounded font-mono">${escapeHtml(msg.formula)}</code>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                    ${msg.rolls.map(r => {
+                      const isKept = (msg.mode === 'normal') || (r === msg.keptRoll);
+                      return `<span class="inline-flex items-center justify-center min-w-[26px] h-[26px] px-1.5 rounded-lg text-xs font-bold border ${isKept ? 'bg-[#13121b] border-amber-500/40 text-amber-200' : 'bg-[#0c0b10] border-[#2c2840] text-slate-500 line-through'}">${r}</span>`;
+                    }).join('')}
+                    ${modText ? `<span class="text-xs font-semibold text-slate-400 ml-1">${modText}</span>` : ''}
+                  </div>
+                </div>
+
+                <div class="text-right shrink-0">
+                  <div class="font-serif text-4xl font-extrabold leading-none ${totalColor}">${msg.total}</div>
+                  ${isCritSuccess ? `<div class="text-[10px] font-bold uppercase tracking-wider text-amber-400 mt-1">✦ Acerto Crítico!</div>` : ''}
+                  ${isCritFail ? `<div class="text-[10px] font-bold uppercase tracking-wider text-rose-400 mt-1">✖ Falha Crítica</div>` : ''}
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        // 2. Mensagem OOC (Fora de personagem)
+        if (msg.type === 'ooc') {
+          return `
+            <div class="flex items-start gap-3 animate-message opacity-85">
+              <div class="w-8 h-8 rounded-lg flex items-center justify-center text-[11px] font-bold bg-[#1a1826] border border-[#2c2840] text-slate-400 shrink-0">
+                OOC
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-baseline gap-2">
+                  <span class="text-xs font-semibold text-slate-300">${escapeHtml(msg.speakerName)}</span>
+                  <span class="text-[10px] uppercase tracking-wider text-slate-500">(fora de personagem) • ${msg.time}</span>
+                </div>
+                <p class="text-sm text-slate-400 italic mt-0.5 whitespace-pre-wrap break-words">${escapeHtml(msg.text)}</p>
+              </div>
+            </div>
+          `;
+        }
+
+        // 3. Mensagem de Interpretação (IC)
+        const speakerChar = state.characters.find(c => c.id === msg.speakerId);
+        const avatarUrl = (speakerChar && speakerChar.avatar) || msg.speakerAvatar || '';
+        const imageBlock = msg.imageUrl
+          ? `<div class="mt-2 rounded-xl overflow-hidden border border-[#2c2840] bg-[#0c0b10] max-w-sm">
+               <img src="${escapeHtml(msg.imageUrl)}" alt="${escapeHtml(msg.text || 'Imagem enviada')}" class="w-full h-auto max-h-80 object-contain" onerror="this.onerror=null; this.src='https://placehold.co/400x240/1a1826/94a3b8?text=Imagem+indisponivel';" />
+             </div>`
+          : '';
+        return `
+          <div class="flex items-start gap-3 animate-message">
+            ${renderAvatarHTML(msg.speakerName, msg.speakerColor, avatarUrl, 'w-9 h-9', 'text-xs')}
+            <div class="flex-1 min-w-0 bg-[#1a1826]/70 border ${isGM ? 'border-amber-500/30 bg-amber-500/[0.04]' : 'border-[#2c2840]'} rounded-2xl rounded-tl-sm px-4 py-3">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-xs font-bold ${isGM ? 'text-amber-300 font-serif tracking-wide' : 'text-slate-100'}">${escapeHtml(msg.speakerName)}</span>
+                ${isGM ? `<span class="text-[9px] font-bold uppercase px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300">Mestre</span>` : ''}
+                <span class="text-[10px] text-slate-500 ml-auto">${msg.time}</span>
+              </div>
+              ${msg.text ? `<p class="text-sm text-slate-200 leading-relaxed whitespace-pre-wrap break-words">${escapeHtml(msg.text)}</p>` : ''}
+              ${imageBlock}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    function getActiveSpeaker() {
+      const id = document.getElementById('speakerSelect').value;
+      return state.characters.find(c => c.id === id) || state.characters[0];
+    }
+
+    function toggleOOC() {
+      isOOC = !isOOC;
+      const btn = document.getElementById('oocToggleBtn');
+      if (isOOC) {
+        btn.textContent = 'OOC: Ligado';
+        btn.className = 'text-xs px-2.5 py-1.5 rounded-lg border transition-all font-medium bg-sky-500/20 border-sky-400/60 text-sky-300';
+      } else {
+        btn.textContent = 'OOC: Desligado';
+        btn.className = 'text-xs px-2.5 py-1.5 rounded-lg border transition-all font-medium bg-[#1a1826] border-[#2c2840] text-slate-400 hover:text-slate-200';
+      }
+    }
+
+    // ==================== MOTOR DE ROLAGEM DE DADOS ====================
+    function executeRoll({ qty = 1, sides = 20, mod = 0, mode = 'normal', label = '' }) {
+      const rolls = [];
+      let total = 0;
+      let keptRoll = null;
+      let crit = null;
+
+      if (sides === 20 && mode !== 'normal') {
+        const r1 = Math.floor(Math.random() * 20) + 1;
+        const r2 = Math.floor(Math.random() * 20) + 1;
+        rolls.push(r1, r2);
+        keptRoll = mode === 'advantage' ? Math.max(r1, r2) : Math.min(r1, r2);
+        total = keptRoll + mod;
+        if (keptRoll === 20) crit = 'success';
+        if (keptRoll === 1) crit = 'fail';
+      } else {
+        let sum = 0;
+        for (let i = 0; i < qty; i++) {
+          const r = Math.floor(Math.random() * sides) + 1;
+          rolls.push(r);
+          sum += r;
+        }
+        keptRoll = sum;
+        total = sum + mod;
+        if (qty === 1 && sides === 20) {
+          if (rolls[0] === 20) crit = 'success';
+          if (rolls[0] === 1) crit = 'fail';
+        }
+      }
+
+      const modStr = mod > 0 ? `+${mod}` : mod < 0 ? `${mod}` : '';
+      const formula = `${sides === 20 && mode !== 'normal' ? '2d20' : qty + 'd' + sides}${modStr}`;
+
+      const speaker = getActiveSpeaker();
+      const rollMsg = {
+        id: 'msg-' + Date.now() + '-' + Math.random().toString(16).slice(2, 6),
+        type: 'roll',
+        speakerId: speaker.id,
+        speakerName: speaker.name,
+        speakerColor: speaker.color,
+        speakerRole: speaker.role,
+        label,
+        formula,
+        sides,
+        rolls,
+        keptRoll,
+        mode,
+        mod,
+        total,
+        crit,
+        time: getTimeNow()
+      };
+
+      state.messages.push(rollMsg);
+      saveState();
+      renderChat();
+      showDiceArena(rollMsg);
+
+      // Atualiza visor animado no painel direito
+      const display = document.getElementById('diceResultDisplay');
+      const formulaDisplay = document.getElementById('diceFormulaDisplay');
+      if (display && formulaDisplay) {
+        display.classList.remove('animate-dice-roll');
+        void display.offsetWidth; // força reflow
+        display.textContent = total;
+        display.className = `font-serif text-5xl font-extrabold my-1 animate-dice-roll ${crit === 'success' ? 'text-amber-300' : crit === 'fail' ? 'text-rose-400' : 'text-amber-400'}`;
+        formulaDisplay.textContent = `${formula} (${rolls.join(', ')})${modStr ? ' ' + modStr : ''}`;
+      }
+    }
+
+    // Interpreta comando /r XdY+Z digitado no chat
+    function parseRollCommand(text) {
+      const match = text.trim().match(/^\/r(?:oll)?\s+(\d*)d(\d+)\s*([+-]\s*\d+)?(?:\s+(.*))?$/i);
+      if (!match) return null;
+      const qty = Math.max(1, Math.min(20, parseInt(match[1], 10) || 1));
+      const sides = Math.max(2, Math.min(1000, parseInt(match[2], 10) || 20));
+      const mod = match[3] ? parseInt(match[3].replace(/\s+/g, ''), 10) : 0;
+      const label = (match[4] || '').trim();
+      return { qty, sides, mod, mode: 'normal', label };
+    }
+
+    // ==================== CONTROLES DE IMAGEM NO CHAT ====================
+    let pendingLocalImageData = '';
+
+    function handleLocalImageSelect(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showToast('Selecione um arquivo de imagem válido.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        pendingLocalImageData = e.target.result || '';
+        const previewWrap = document.getElementById('chatImagePreviewWrap');
+        const previewImg = document.getElementById('chatImagePreview');
+        const fileLabel = document.getElementById('chatImageFileLabel');
+        if (previewImg && previewWrap) {
+          previewImg.src = pendingLocalImageData;
+          previewWrap.classList.remove('hidden');
+        }
+        if (fileLabel) fileLabel.textContent = file.name;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearLocalImageSelection() {
+      pendingLocalImageData = '';
+      const fileInput = document.getElementById('chatImageFileInput');
+      const previewWrap = document.getElementById('chatImagePreviewWrap');
+      const previewImg = document.getElementById('chatImagePreview');
+      const fileLabel = document.getElementById('chatImageFileLabel');
+      if (fileInput) fileInput.value = '';
+      if (previewImg) previewImg.src = '';
+      if (previewWrap) previewWrap.classList.add('hidden');
+      if (fileLabel) fileLabel.textContent = 'Escolher imagem do dispositivo';
+    }
+
+    function toggleImageMenu() {
+      const imgMenu = document.getElementById('chatImageMenu');
+      const diceMenu = document.getElementById('allDiceMenu');
+      if (!imgMenu) return;
+      if (diceMenu && !diceMenu.classList.contains('hidden')) {
+        diceMenu.classList.add('hidden');
+      }
+      imgMenu.classList.toggle('hidden');
+      if (!imgMenu.classList.contains('hidden')) {
+        document.getElementById('chatImageUrlInput').focus();
+      }
+    }
+
+    function sendChatImage() {
+      const urlInput = document.getElementById('chatImageUrlInput');
+      const captionInput = document.getElementById('chatImageCaptionInput');
+      const imageUrl = pendingLocalImageData || (urlInput.value || '').trim();
+      const text = (captionInput.value || '').trim();
+      if (!imageUrl) {
+        showToast('Cole um link ou escolha uma imagem local!');
+        return;
+      }
+
+      const speaker = getActiveSpeaker();
+      state.messages.push({
+        id: 'msg-' + Date.now(),
+        type: 'ic',
+        speakerId: speaker.id,
+        speakerName: speaker.name,
+        speakerColor: speaker.color,
+        speakerRole: speaker.role,
+        speakerAvatar: speaker.avatar || '',
+        text,
+        imageUrl,
+        time: getTimeNow()
+      });
+
+      urlInput.value = '';
+      captionInput.value = '';
+      clearLocalImageSelection();
+      document.getElementById('chatImageMenu').classList.add('hidden');
+      saveState();
+      renderChat();
+    }
+
+    // ==================== CONTROLES DO PAINEL DE DADOS ====================
+    function toggleAllDiceMenu() {
+      const menu = document.getElementById('allDiceMenu');
+      const imgMenu = document.getElementById('chatImageMenu');
+      const chevron = document.getElementById('toggleAllDiceChevron');
+      if (!menu) return;
+      if (imgMenu && !imgMenu.classList.contains('hidden')) {
+        imgMenu.classList.add('hidden');
+      }
+      const isHidden = menu.classList.toggle('hidden');
+      if (chevron) {
+        chevron.classList.toggle('rotate-180', !isHidden);
+      }
+    }
+
+    function updateDiceButtonsUI() {
+      document.querySelectorAll('.die-btn').forEach(btn => {
+        const sides = parseInt(btn.dataset.die, 10);
+        const isSelected = sides === selectedDie;
+        const badge = btn.querySelector('.die-count-badge');
+        btn.className = isSelected
+          ? 'die-btn relative py-2 rounded-xl bg-amber-500/20 border border-amber-400 text-[11px] font-bold text-amber-300 transition-all active:scale-95 flex flex-col items-center gap-0.5' + (sides === 100 ? ' col-span-2' : '')
+          : 'die-btn relative py-2 rounded-xl bg-[#1a1826] border border-[#2c2840] hover:border-purple-500/60 text-[11px] font-bold text-slate-200 transition-all active:scale-95 flex flex-col items-center gap-0.5' + (sides === 100 ? ' col-span-2' : '');
+
+        if (badge) {
+          if (isSelected) {
+            badge.textContent = diceQty;
+            badge.classList.remove('hidden');
+            badge.classList.add('flex');
+          } else {
+            badge.classList.add('hidden');
+            badge.classList.remove('flex');
+          }
+        }
+      });
+
+      const qtyEl = document.getElementById('diceQtyVal');
+      const modEl = document.getElementById('diceModVal');
+      const headerBadge = document.getElementById('selectedDieBadge');
+      if (qtyEl) qtyEl.textContent = diceQty;
+      const modStr = diceMod > 0 ? `+${diceMod}` : diceMod < 0 ? `${diceMod}` : '';
+      if (modEl) modEl.textContent = diceMod >= 0 ? `+${diceMod}` : `${diceMod}`;
+      if (headerBadge) headerBadge.textContent = `${diceQty}d${selectedDie}${modStr}`;
+    }
+
+    function selectDie(sides) {
+      if (selectedDie === sides) {
+        // Se clicar mais de uma vez no mesmo dado, acrescenta +1 dado
+        diceQty = Math.min(20, diceQty + 1);
+      } else {
+        selectedDie = sides;
+        diceQty = 1;
+      }
+
+      updateDiceButtonsUI();
+
+      // Mostra Vantagem/Desvantagem apenas para d20
+      const advBox = document.getElementById('advantageBox');
+      if (advBox) {
+        if (sides === 20) {
+          advBox.classList.remove('opacity-40', 'pointer-events-none');
+        } else {
+          advBox.classList.add('opacity-40', 'pointer-events-none');
+          setRollMode('normal');
+        }
+      } else if (sides !== 20) {
+        setRollMode('normal');
+      }
+    }
+
+    function resetDiceSelection() {
+      selectedDie = 20;
+      diceQty = 1;
+      diceMod = 0;
+      setRollMode('normal');
+      updateDiceButtonsUI();
+    }
+
+    function adjustQty(delta) {
+      diceQty = Math.max(1, Math.min(20, diceQty + delta));
+      updateDiceButtonsUI();
+    }
+
+    function adjustMod(delta) {
+      diceMod = Math.max(-20, Math.min(30, diceMod + delta));
+      updateDiceButtonsUI();
+    }
+
+    function setRollMode(mode) {
+      rollMode = mode;
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        const m = btn.dataset.mode;
+        if (m === mode) {
+          const style = m === 'advantage'
+            ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300'
+            : m === 'disadvantage'
+              ? 'bg-rose-500/20 border-rose-400 text-rose-300'
+              : 'bg-purple-600/30 border-purple-500 text-purple-200';
+          btn.className = `mode-btn py-1.5 rounded-lg border transition-all ${style}`;
+        } else {
+          btn.className = 'mode-btn py-1.5 rounded-lg bg-[#13121b] border border-[#2c2840] text-slate-400 hover:text-slate-200 transition-all';
+        }
+      });
+    }
+
+    function rollFromPanel() {
+      const label = document.getElementById('rollLabelInput').value.trim();
+      executeRoll({ qty: diceQty, sides: selectedDie, mod: diceMod, mode: rollMode, label });
+    }
+
+    function rollFromPopover() {
+      executeRoll({ qty: diceQty, sides: selectedDie, mod: diceMod, mode: rollMode });
+      toggleAllDiceMenu();
+    }
+
+    function switchMobileTab(tab) {
+      const cols = {
+        chars: document.getElementById('col-chars'),
+        chat: document.getElementById('col-chat'),
+        dice: document.getElementById('col-dice')
+      };
+      const btns = {
+        chars: document.getElementById('tabBtn-chars'),
+        chat: document.getElementById('tabBtn-chat'),
+        dice: document.getElementById('tabBtn-dice')
+      };
+
+      Object.keys(cols).forEach(k => {
+        if (k === tab) {
+          cols[k].classList.remove('hidden');
+          cols[k].classList.add('flex');
+          btns[k].className = 'flex-1 py-2.5 text-amber-300 border-b-2 border-amber-400';
+        } else {
+          cols[k].classList.add('hidden');
+          cols[k].classList.remove('flex');
+          btns[k].className = 'flex-1 py-2.5 text-slate-400 border-b-2 border-transparent';
+        }
+      });
+    }
+
+    // ==================== LIMPAR CHAT ====================
+    document.getElementById('clearChatBtn').addEventListener('click', () => {
+      const modal = document.getElementById('confirmClearModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    });
+
+    function closeConfirmClear() {
+      const modal = document.getElementById('confirmClearModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmClearChat() {
+      state.messages = [];
+      saveState();
+      renderChat();
+      closeConfirmClear();
+    }
+
+    // ==================== INICIALIZAÇÃO ====================
+    async function init() {
+      const titleInput = document.getElementById('tableTitleInput');
+      const notesInput = document.getElementById('tableNotes');
+
+      if (titleInput) {
+        titleInput.value = state.title || 'Crônicas da Névoa Eterna';
+        document.title = `${titleInput.value} — Mesa de RPG Online`;
+
+        titleInput.addEventListener('input', () => {
+          state.title = titleInput.value;
+          document.title = `${state.title || 'Mesa de RPG'} — Mesa de RPG Online`;
+          saveState();
+        });
+      }
+
+      if (notesInput) {
+        notesInput.value = state.notes || '';
+        notesInput.addEventListener('input', () => {
+          state.notes = notesInput.value;
+          saveState();
+        });
+      }
+
+      updateSoundButtonUI();
+      renderCharacters();
+      renderChat();
+      setupLobbyUI();
+      await initCloudSync();
+    }
+
+    // Expõe funções necessárias aos atributos inline (onclick) no HTML
+    Object.assign(window, {
+      toggleSound,
+      openInviteModal,
+      closeInviteModal,
+      copyInviteLink,
+      handleLobbyPrimaryAction,
+      handleJoinExistingRoom,
+      switchMobileTab,
+      switchRightTab,
+      toggleNewMacroForm,
+      addCustomMacro,
+      deleteMacro,
+      runMacro,
+      openCharModal,
+      closeCharModal,
+      handleCharAvatarFileSelect,
+      clearCharAvatarSelection,
+      changeHp,
+      changeMp,
+      deleteCharacter,
+      toggleOOC,
+      toggleImageMenu,
+      handleLocalImageSelect,
+      clearLocalImageSelection,
+      sendChatImage,
+      toggleAllDiceMenu,
+      resetDiceSelection,
+      selectDie,
+      adjustQty,
+      adjustMod,
+      setRollMode,
+      rollFromPanel,
+      rollFromPopover,
+      executeRoll,
+      hideDiceArena,
+      closeConfirmClear,
+      confirmClearChat
+    });
+
+    init();
+  </script>
+</body>
+</html>
